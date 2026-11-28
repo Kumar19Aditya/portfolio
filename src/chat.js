@@ -23,6 +23,7 @@ const RESUME = `
 - Phone: +91 7205985622
 - LinkedIn: linkedin.com/in/kumar34aditya
 - GitHub: github.com/Kumar19Aditya
+- Website: kumaraditya.in
 - Location: Bhubaneswar, Odisha, India
 
 ## Headline
