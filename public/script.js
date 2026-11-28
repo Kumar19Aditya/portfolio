@@ -152,6 +152,13 @@
     }).observe(hero);
   }
 
+  /* ---------- Headings: split into words for a slide-up reveal ---------- */
+  $$('.section__head h2, .contact__info h2').forEach(h => {
+    const words = h.textContent.trim().split(/\s+/);
+    h.setAttribute('aria-label', h.textContent.trim());
+    h.innerHTML = words.map((w, i) => `<span class="split-w" aria-hidden="true"><span style="--i:${i}">${w.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]))}</span></span>`).join(' ');
+  });
+
   /* ---------- Reveal on scroll + counters ---------- */
   const revealObs = new IntersectionObserver(entries => {
     entries.forEach(e => {
@@ -174,6 +181,7 @@
         const t = Math.min(1, (now - start) / dur);
         el.textContent = Math.round(to * (1 - Math.pow(1 - t, 3)));
         if (t < 1) requestAnimationFrame(step);
+        else { const st = el.closest('.stat'); if (st) st.classList.add('done'); }
       })(start);
       countObs.unobserve(el);
     });
@@ -224,9 +232,10 @@
   ];
   const catName = { genai: 'GenAI & LLMs', ml: 'Machine Learning', tools: 'Tools' };
   const chips = $('#chips'), panel = $('#skillPanel');
-  skills.forEach(([name, cat, uses]) => {
+  skills.forEach(([name, cat, uses], idx) => {
     const b = document.createElement('button');
     b.className = 'chip';
+    b.style.setProperty('--i', idx);
     b.dataset.cat = cat;
     b.innerHTML = `<i></i>${name}`;
     b.addEventListener('click', () => {
@@ -633,6 +642,51 @@
     setResumeMenu(false);
     showToast('Downloading resume…');
   });
+
+
+  /* ---------- Tech marquee: duplicate the group for a seamless loop ---------- */
+  const mTrack = $('.marquee__track');
+  if (mTrack) mTrack.appendChild($('.marquee__group', mTrack).cloneNode(true));
+
+  /* ---------- Section labels: "decode" effect when they scroll into view ---------- */
+  if (!reduceMotion) {
+    const GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%&@$<>/=+*';
+    const decode = el => {
+      const final = el.dataset.text || el.textContent;
+      el.dataset.text = final;
+      const start = performance.now(), dur = 900;
+      (function frame(now) {
+        const p = Math.min(1, (now - start) / dur);
+        const fixed = Math.floor(p * final.length);
+        let out = '';
+        for (let i = 0; i < final.length; i++) {
+          const ch = final[i];
+          out += i < fixed || ch === ' ' || ch === '·' ? ch : GLYPHS[(Math.random() * GLYPHS.length) | 0];
+        }
+        el.textContent = out;
+        if (p < 1) requestAnimationFrame(frame); else el.textContent = final;
+      })(start);
+    };
+    const eyeObs = new IntersectionObserver(entries => entries.forEach(e => {
+      if (e.isIntersecting) { decode(e.target); eyeObs.unobserve(e.target); }
+    }), { threshold: 0.8 });
+    $$('.eyebrow').forEach(el => eyeObs.observe(el));
+  }
+
+  /* ---------- Hero photo: gentle scroll parallax ---------- */
+  const photo = $('.photo');
+  if (photo && !reduceMotion) {
+    let ticking = false;
+    addEventListener('scroll', () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        const y = window.scrollY;
+        if (y < innerHeight * 1.2) photo.style.setProperty('--py', Math.min(y * 0.12, 90).toFixed(1) + 'px');
+        ticking = false;
+      });
+    }, { passive: true });
+  }
 
   $('#year').textContent = new Date().getFullYear();
 })();

@@ -47,6 +47,7 @@
   <link rel="stylesheet" href="style.css" />
   <script>
     try { if (localStorage.getItem('theme') === 'dark') document.documentElement.setAttribute('data-theme', 'dark'); } catch (e) {}
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('motion');
   </script>
 </head>
 <body>
@@ -98,11 +99,12 @@
   <main>
     <!-- ============ HERO ============ -->
     <section class="hero" id="home">
+      <div class="aurora" aria-hidden="true"><span></span><span></span><span></span></div>
       <canvas id="network" aria-hidden="true"></canvas>
       <div class="container hero__grid">
         <div class="hero__text">
           <span class="pill"><span class="dot"></span> Data Scientist · GenAI &amp; Agentic AI</span>
-          <h1>Hi, I'm <span class="grad">Kumar Aditya</span></h1>
+          <h1 class="hero__title"><span class="w"><span>Hi,</span></span> <span class="w"><span>I'm</span></span> <span class="w"><span class="grad shimmer">Kumar</span></span> <span class="w"><span class="grad shimmer">Aditya</span></span></h1>
           <p class="hero__typed">I build <span id="typed" class="typed"></span><span class="caret">|</span></p>
           <p class="hero__lead">
             Delivering production <strong>Generative AI</strong> and <strong>Agentic AI</strong> systems — RAG pipelines,
@@ -131,11 +133,12 @@
 
         <div class="hero__card tilt">
           <div class="photo">
+            <div class="photo__aura" aria-hidden="true"></div>
             <div class="photo__ring"></div>
             <div class="photo__frame">
               <div class="photo__grid" aria-hidden="true"></div>
               <div class="photo__glow" aria-hidden="true"></div>
-              <span class="photo__orbit" aria-hidden="true"></span>
+              <span class="photo__orbit" aria-hidden="true"><i></i><i></i></span>
               <img src="profile-cutout.png" alt="Kumar Aditya" width="800" height="800" />
             </div>
           </div>
@@ -146,6 +149,11 @@
       </div>
       <a href="#stats" class="scroll-hint" aria-label="Scroll down"><span></span></a>
     </section>
+
+    <!-- ============ TECH MARQUEE ============ -->
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee__track"><div class="marquee__group"><span>Generative AI</span><i>✦</i><span>Agentic AI</span><i>✦</i><span>RAG</span><i>✦</i><span>Model Context Protocol</span><i>✦</i><span>LLMs</span><i>✦</i><span>Python</span><i>✦</i><span>AWS SageMaker</span><i>✦</i><span>Market Mix Modeling</span><i>✦</i><span>Time Series</span><i>✦</i><span>Anomaly Detection</span><i>✦</i><span>Embeddings</span><i>✦</i><span>Spark</span><i>✦</i><span>Power BI</span><i>✦</i></div></div>
+    </div>
 
     <!-- ============ STATS ============ -->
     <section class="stats" id="stats">
