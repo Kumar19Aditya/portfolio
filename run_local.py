@@ -3,10 +3,10 @@ Local dev server for the portfolio.
 
 - Serves the static site from ./public at http://127.0.0.1:8000
 - Reads secrets from ./.env (never sent to the browser except the public Web3Forms key)
-- POST /api/chat  -> same behaviour as functions/api/chat.js (the Cloudflare Pages Function) (Groq LLM, strict resume-only prompt)
+- POST /api/chat  -> same behaviour as src/chat.js (the Cloudflare Worker) (Groq LLM, strict resume-only prompt)
 - GET  /config.js -> tells the page where the chat endpoint is and gives it the Web3Forms key
 
-The resume text and system prompt are read from functions/api/chat.js, so local and
+The resume text and system prompt are read from src/chat.js, so local and
 deployed behaviour stay identical.
 
 Run:  python run_local.py
@@ -24,7 +24,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 SITE_DIR = ROOT / "public"
-WORKER_JS = ROOT / "functions" / "api" / "chat.js"
+WORKER_JS = ROOT / "src" / "chat.js"
 
 GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
 MODELS = ["openai/gpt-oss-120b", "qwen/qwen3.8-27b"]

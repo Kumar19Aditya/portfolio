@@ -1,7 +1,6 @@
 /**
- * Cloudflare Pages Function: POST /api/chat
- * "Ask my resume" chatbot backend. The Groq key lives in the Pages project's
- * environment variables (GROQ_API_KEY), never in the website's files.
+ * POST /api/chat: "Ask my resume" chatbot backend.
+ * The Groq key lives in the Worker's secrets (GROQ_API_KEY), never in the website's files.
  *
  * Request:  { "messages": [ { "role": "user" | "assistant", "content": "..." }, ... ] }
  * Response: { "answer": "...", "model": "..." }  or  { "error": "..." }
@@ -109,7 +108,7 @@ ${RESUME}
 
 const hits = new Map();
 
-function json(body, status = 200) {
+export function json(body, status = 200) {
   return new Response(JSON.stringify(body), {
     status,
     headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
@@ -161,7 +160,7 @@ async function callGroq(env, model, messages) {
   return answer;
 }
 
-export async function onRequestPost({ request, env }) {
+export async function handleChat(request, env) {
   // Only accept calls from this site's own pages (blocks other websites from using it).
   const origin = request.headers.get('Origin');
   if (origin && new URL(origin).host !== new URL(request.url).host) {
@@ -188,6 +187,3 @@ export async function onRequestPost({ request, env }) {
   return json({ error: 'The AI is busy right now.' }, 503);
 }
 
-export function onRequest() {
-  return json({ error: 'Use POST.' }, 405);
-}

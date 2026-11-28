@@ -13,12 +13,13 @@ An interactive blue-and-white single-page site with an **AI "Ask my resume" chat
 
 ## Structure
 ```
-public/                 static site (served)
+public/                 static site (served as Worker static assets)
   index.html, style.css, script.js, images, resume, certificates/
-functions/              Cloudflare Pages Functions (server-side, not served)
-  api/chat.js           POST /api/chat: LLM chatbot backend
-  config.js.js          GET  /config.js: runtime config from environment variables
-run_local.py            local dev server (same behaviour as the Pages Functions)
+src/                    Cloudflare Worker (server-side, not served)
+  index.js              routes: POST /api/chat, GET /config.js, everything else -> static assets
+  chat.js               LLM chatbot backend (resume, system prompt, Groq calls)
+wrangler.jsonc          Worker config
+run_local.py            local dev server (same behaviour as the Worker)
 .env.example            environment variables template
 ```
 
@@ -30,11 +31,11 @@ python run_local.py
 ```
 Open http://127.0.0.1:8000
 
-## Deploy (Cloudflare Pages)
-1. Workers & Pages → Create → Pages → Connect to Git → select this repo
-2. Framework preset: **None** · Build command: *(empty)* · Build output directory: **`public`**
-3. Environment variables (Secret): `GROQ_API_KEY`, `WEB3FORMS_ACCESS_KEY`
-4. Save and Deploy, then add your custom domain under **Custom domains**
+## Deploy (Cloudflare Workers)
+1. Compute → Workers & Pages → Create → Import a repository → select this repo
+2. Build command: *(empty)* · Deploy command: `npx wrangler deploy` (uses `wrangler.jsonc`)
+3. After the first deploy: Worker → Settings → Variables and Secrets → add `GROQ_API_KEY` and `WEB3FORMS_ACCESS_KEY` as **Secret**
+4. Worker → Settings → Domains & Routes → add your custom domain
 
 ## Environment variables
 | Name | Purpose |
