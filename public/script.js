@@ -499,31 +499,140 @@
       <span class="repo__lang"><i style="background:${langColor[lang] || '#888'}"></i>${lang}</span>
     </a>`).join('');
 
-  /* ---------- Certificate viewer ---------- */
-  const modal = $('#certModal'), frame = $('#certFrame');
-  let lastFocus = null;
-  function openCert(el) {
-    lastFocus = el;
-    const src = el.dataset.cert;
-    $('#certTitle').textContent = el.dataset.title || 'Certificate';
-    $('#certOpen').href = src;
-    const verify = $('#certVerify');
-    verify.hidden = !el.dataset.verify;
-    if (el.dataset.verify) verify.href = el.dataset.verify;
-    frame.src = src + '#view=FitH&toolbar=0';
+  /* ---------- PDF viewer (resume + certificates) ----------
+     Renders PDFs with PDF.js so they display the same on every device
+     (mobile browsers often can't show PDFs inside a page). Loaded on first use. */
+  const PDFJS_VER = '3.11.174';
+  const PDFJS_BASE = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${PDFJS_VER}/`;
+  const modal = $('#certModal'), pdfView = $('#pdfView');
+  const dlBtn = $('#certDownload'), verifyBtn = $('#certVerify');
+  let lastFocus = null, renderToken = 0, pdfjsPromise = null, currentPdf = null, resizeTimer = null, zoom = 1;
+  const ZOOMS = [1, 1.25, 1.5, 2, 2.5, 3];
+
+  function loadPdfJs() {
+    if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+    if (!pdfjsPromise) {
+      pdfjsPromise = new Promise((resolve, reject) => {
+        const sc = document.createElement('script');
+        sc.src = PDFJS_BASE + 'pdf.min.js';
+        sc.onload = () => {
+          window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_BASE + 'pdf.worker.min.js';
+          resolve(window.pdfjsLib);
+        };
+        sc.onerror = () => { pdfjsPromise = null; reject(new Error('PDF.js failed to load')); };
+        document.head.appendChild(sc);
+      });
+    }
+    return pdfjsPromise;
+  }
+
+  async function renderPdf(src) {
+    const token = ++renderToken;
+    if (!pdfView.querySelector('canvas')) pdfView.innerHTML = '<div class="pdf-loading"><span class="spinner"></span>Loading document…</div>';
+    try {
+      const pdfjsLib = await loadPdfJs();
+      if (!currentPdf || currentPdf.src !== src) {
+        const doc = await pdfjsLib.getDocument(src).promise;
+        currentPdf = { src, doc };
+      }
+      if (token !== renderToken) return;
+      const { doc } = currentPdf;
+      const frag = document.createDocumentFragment();
+      const width = Math.min(pdfView.clientWidth - 32, 900) * zoom;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+      for (let n = 1; n <= doc.numPages; n++) {
+        const page = await doc.getPage(n);
+        if (token !== renderToken) return;
+        const base = page.getViewport({ scale: 1 });
+        const vp = page.getViewport({ scale: (width / base.width) * dpr });
+        const canvas = document.createElement('canvas');
+        canvas.className = 'pdf-page';
+        canvas.width = Math.floor(vp.width);
+        canvas.height = Math.floor(vp.height);
+        canvas.style.width = Math.floor(vp.width / dpr) + 'px';
+        canvas.setAttribute('aria-label', `Page ${n} of ${doc.numPages}`);
+        await page.render({ canvasContext: canvas.getContext('2d'), viewport: vp }).promise;
+        if (token !== renderToken) return;
+        frag.appendChild(canvas);
+      }
+      pdfView.innerHTML = '';
+      pdfView.appendChild(frag);
+    } catch (err) {
+      if (token !== renderToken) return;
+      pdfView.innerHTML = `<div class="pdf-error"><p>Couldn't display this document here.</p>
+        <a class="btn btn--primary btn--sm" href="${src}" target="_blank" rel="noopener">Open in a new tab ↗</a></div>`;
+    }
+  }
+
+  function openPdf({ src, title, verify, download }) {
+    lastFocus = document.activeElement;
+    $('#certTitle').textContent = title || 'Document';
+    dlBtn.href = src;
+    dlBtn.setAttribute('download', download || src.split('/').pop());
+    verifyBtn.hidden = !verify;
+    if (verify) verifyBtn.href = verify;
     modal.hidden = false;
     document.body.style.overflow = 'hidden';
+    pdfView.scrollTop = 0;
+    setZoom(1, false);
     $('[data-close].icon-btn', modal).focus();
+    renderPdf(src);
   }
-  function closeCert() {
+
+  function setZoom(z, rerender = true) {
+    zoom = z;
+    $('#zoomLevel').textContent = Math.round(z * 100) + '%';
+    $('#zoomOut').disabled = z <= ZOOMS[0];
+    $('#zoomIn').disabled = z >= ZOOMS[ZOOMS.length - 1];
+    pdfView.classList.toggle('zoomed', z > 1);
+    if (rerender && currentPdf) renderPdf(currentPdf.src);
+  }
+  $('#zoomIn').addEventListener('click', () => { const i = ZOOMS.indexOf(zoom); if (i < ZOOMS.length - 1) setZoom(ZOOMS[i + 1]); });
+  $('#zoomOut').addEventListener('click', () => { const i = ZOOMS.indexOf(zoom); if (i > 0) setZoom(ZOOMS[i - 1]); });
+
+  function closePdf() {
+    renderToken++;
     modal.hidden = true;
-    frame.src = 'about:blank';
+    pdfView.innerHTML = '';
     document.body.style.overflow = '';
-    if (lastFocus) lastFocus.focus();
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
   }
-  $$('[data-cert]').forEach(el => el.addEventListener('click', () => openCert(el)));
-  $$('[data-close]', modal).forEach(el => el.addEventListener('click', closeCert));
-  addEventListener('keydown', e => { if (e.key === 'Escape' && !modal.hidden) closeCert(); });
+
+  $$('[data-cert]').forEach(el => el.addEventListener('click', () =>
+    openPdf({ src: el.dataset.cert, title: el.dataset.title, verify: el.dataset.verify })));
+  $$('[data-close]', modal).forEach(el => el.addEventListener('click', closePdf));
+  addEventListener('keydown', e => { if (e.key === 'Escape' && !modal.hidden) closePdf(); });
+  addEventListener('resize', () => {
+    if (modal.hidden || !currentPdf) return;
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => renderPdf(currentPdf.src), 250);
+  });
+
+  /* ---------- Resume menu: View / Download ---------- */
+  const resumeMenu = $('#resumeMenu'), resumeBtn = $('#resumeBtn'), resumeList = $('#resumeList');
+  function setResumeMenu(open) {
+    resumeList.hidden = !open;
+    resumeBtn.setAttribute('aria-expanded', String(open));
+    resumeMenu.classList.toggle('open', open);
+    if (open) $('.resume-menu__item', resumeList).focus();
+  }
+  resumeBtn.addEventListener('click', e => { e.stopPropagation(); setResumeMenu(resumeList.hidden); });
+  document.addEventListener('click', e => { if (!resumeMenu.contains(e.target)) setResumeMenu(false); });
+  resumeList.addEventListener('keydown', e => {
+    const items = $$('.resume-menu__item', resumeList), i = items.indexOf(document.activeElement);
+    if (e.key === 'ArrowDown') { e.preventDefault(); items[(i + 1) % items.length].focus(); }
+    if (e.key === 'ArrowUp') { e.preventDefault(); items[(i - 1 + items.length) % items.length].focus(); }
+    if (e.key === 'Escape') { setResumeMenu(false); resumeBtn.focus(); }
+  });
+  $('#resumeView').addEventListener('click', e => {
+    const el = e.currentTarget;
+    setResumeMenu(false);
+    openPdf({ src: el.dataset.pdf, title: el.dataset.title, download: el.dataset.download });
+  });
+  $('#resumeDownload').addEventListener('click', () => {
+    setResumeMenu(false);
+    showToast('Downloading resume…');
+  });
 
   $('#year').textContent = new Date().getFullYear();
 })();
