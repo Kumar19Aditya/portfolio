@@ -15,7 +15,7 @@ function configScript(env) {
     web3formsKey: env.WEB3FORMS_ACCESS_KEY || '',
   };
   return new Response(`window.APP_CONFIG = ${JSON.stringify(cfg)};\n`, {
-    headers: { 'Content-Type': 'application/javascript', 'Cache-Control': 'no-store' },
+    headers: { 'Content-Type': 'application/javascript; charset=utf-8', 'Cache-Control': 'no-store' },
   });
 }
 
