@@ -500,12 +500,45 @@
     ['Language-Detection', 'Detecting the language of a piece of text.', 'Jupyter Notebook', false],
   ];
   const repoIcon = '<svg viewBox="0 0 16 16"><path d="M2 2.5A2.5 2.5 0 0 1 4.5 0h8.75a.75.75 0 0 1 .75.75v12.5a.75.75 0 0 1-.75.75h-2.5a.75.75 0 0 1 0-1.5h1.75v-2h-8a1 1 0 0 0-.71 1.71.75.75 0 0 1-1.06 1.06A2.49 2.49 0 0 1 2 11.5zm10.5-1h-8a1 1 0 0 0-1 1v6.71A2.5 2.5 0 0 1 4.5 9h8zM5 12.25V16l1.5-1 1.5 1v-3.75z"/></svg>';
-  $('#repos').innerHTML = repos.map(([name, desc, lang, pinned]) => `
-    <a class="repo" href="${GH}${name}" target="_blank" rel="noopener">
-      <div class="repo__top">${repoIcon}<span class="repo__name">${name}</span>${pinned ? '<span class="repo__pin">Pinned</span>' : ''}</div>
+  // Decorative branch paths, independent of repository activity.
+  function branches(index) {
+    const start = 24 + 12 * index;
+    const end = 230 - 9 * index;
+    const y = index % 2 ? 54 : 10;
+    const fork = `M${start} 32 C${start+16} 32 ${start+12} ${y} ${start+32} ${y} H${end-32} C${end-12} ${y} ${end-16} 32 ${end} 32`;
+    return `<svg class="branches" viewBox="0 0 260 64" aria-hidden="true">
+      <path pathLength="1" d="M0 32H260"/>
+      <path pathLength="1" d="${fork}"/>
+      ${[[start,32],[start+47,y],[end-44,y],[end,32],[125,32]].map(([x,y]) =>
+        `<circle cx="${x}" cy="${y}" r="4"/>`).join('')}
+      <path class="signal" pathLength="1" d="${fork}"/>
+    </svg>`;
+  }
+
+  $('#repos').innerHTML = repos.map(([name, desc, lang, pinned], i) => `
+    <a class="repo" href="${GH}${name}" target="_blank" rel="noopener" style="--delay:${i*85}ms">
+      <div class="repo__top">${repoIcon}${pinned ? '<span class="repo__pin">Pinned</span>' : ''}<span class="repo__arrow" aria-hidden="true">↗</span></div>
+      <h4>${name.replaceAll('-', ' ')}</h4>
       <p>${desc}</p>
+      ${branches(i)}
       <span class="repo__lang"><i style="background:${langColor[lang] || '#888'}"></i>${lang}</span>
     </a>`).join('');
+
+  const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
+  $$('.repo').forEach(card => {
+    card.addEventListener('pointermove', e => {
+      if (motionPreference.matches || e.pointerType !== 'mouse') return;
+      const bounds = card.getBoundingClientRect();
+      const x = (e.clientX - bounds.left) / bounds.width;
+      const y = (e.clientY - bounds.top) / bounds.height;
+      card.style.setProperty('--spot', `${100*x}% ${100*y}%`);
+      card.style.setProperty('--tilt', `rotateX(${(0.5-y)*8}deg) rotateY(${(x-0.5)*10}deg)`);
+    });
+    card.addEventListener('pointerleave', () => {
+      card.style.removeProperty('--tilt');
+      card.style.removeProperty('--spot');
+    });
+  });
 
   /* ---------- PDF viewer (resume + certificates) ----------
      Renders PDFs with PDF.js so they display the same on every device
