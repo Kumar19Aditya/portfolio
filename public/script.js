@@ -50,107 +50,55 @@
   const burger = $('#burger'), navLinks = $('#navLinks');
   burger.addEventListener('click', () => {
     burger.classList.toggle('open');
-    navLinks.classList.toggle('open');
+    const open = navLinks.classList.toggle('open');
+    burger.setAttribute('aria-expanded', String(open));
+    burger.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
   });
   links.forEach(a => a.addEventListener('click', () => {
     burger.classList.remove('open');
     navLinks.classList.remove('open');
+    burger.setAttribute('aria-expanded', 'false');
+    burger.setAttribute('aria-label', 'Open menu');
   }));
 
-  /* ---------- Cursor glow ---------- */
-  const glow = $('#cursorGlow');
-  if (!isTouch) {
-    addEventListener('mousemove', e => {
-      glow.style.left = e.clientX + 'px';
-      glow.style.top = e.clientY + 'px';
-    }, { passive: true });
-  }
+  const clock = new Intl.DateTimeFormat('en-GB', {
+    hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Kolkata'
+  });
+  function updateTime() { $('#localTime').textContent = clock.format(new Date()) + ' IST'; }
+  updateTime();
+  setInterval(updateTime, 10000);
 
-  /* ---------- Typed text ---------- */
-  const phrases = ['RAG pipelines.', 'Agentic AI chatbots.', 'semantic search systems.', 'Market Mix Models.', 'anomaly detectors.', 'ML on AWS SageMaker.'];
-  const typedEl = $('#typed');
-  if (reduceMotion) {
-    typedEl.textContent = phrases[0];
-  } else {
-    let p = 0, i = 0, deleting = false;
-    (function tick() {
-      const word = phrases[p];
-      typedEl.textContent = word.slice(0, i);
-      let delay = deleting ? 35 : 70;
-      if (!deleting && i === word.length) { deleting = true; delay = 1600; }
-      else if (deleting && i === 0) { deleting = false; p = (p + 1) % phrases.length; delay = 300; }
-      i += deleting ? -1 : 1;
-      if (deleting && i < 0) i = 0;
-      setTimeout(tick, delay);
-    })();
-  }
-
-  /* ---------- Neural network canvas ---------- */
-  const canvas = $('#network');
-  const ctx = canvas.getContext('2d');
-  let W, H, nodes = [], mouse = { x: -9999, y: -9999 }, rafId, heroVisible = true;
-
-  function sizeCanvas() {
-    const dpr = Math.min(devicePixelRatio || 1, 2);
-    W = canvas.offsetWidth; H = canvas.offsetHeight;
-    canvas.width = W * dpr; canvas.height = H * dpr;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const count = Math.round(Math.min(90, (W * H) / 16000));
-    nodes = Array.from({ length: count }, () => ({
-      x: Math.random() * W, y: Math.random() * H,
-      vx: (Math.random() - 0.5) * 0.45, vy: (Math.random() - 0.5) * 0.45,
-      r: Math.random() * 1.8 + 1.2,
-    }));
-  }
-  function draw() {
-    ctx.clearRect(0, 0, W, H);
-    const dark = document.documentElement.getAttribute('data-theme') === 'dark';
-    const rgb = dark ? '96,165,250' : '29,92,255';
-    const LINK = 130;
-    for (const n of nodes) {
-      n.x += n.vx; n.y += n.vy;
-      if (n.x < 0 || n.x > W) n.vx *= -1;
-      if (n.y < 0 || n.y > H) n.vy *= -1;
-      const dx = n.x - mouse.x, dy = n.y - mouse.y, d = Math.hypot(dx, dy);
-      if (d < 140 && d > 0) { n.x += (dx / d) * 1.2; n.y += (dy / d) * 1.2; }
-    }
-    for (let a = 0; a < nodes.length; a++) {
-      for (let b = a + 1; b < nodes.length; b++) {
-        const dx = nodes[a].x - nodes[b].x, dy = nodes[a].y - nodes[b].y;
-        const d = Math.hypot(dx, dy);
-        if (d < LINK) {
-          ctx.strokeStyle = `rgba(${rgb},${(1 - d / LINK) * 0.28})`;
-          ctx.lineWidth = 1;
-          ctx.beginPath(); ctx.moveTo(nodes[a].x, nodes[a].y); ctx.lineTo(nodes[b].x, nodes[b].y); ctx.stroke();
+  // Draw the portrait signal and six project illustrations once at high resolution.
+  function drawPlot(canvas, kind) {
+    const ctx = canvas.getContext('2d');
+    const { width, height } = canvas;
+    ctx.scale(width, height);
+    ctx.lineWidth = 1.6 / width;
+    ctx.strokeStyle = kind < 0 ? '#736e656e' : '#fff9eabf';
+    for (let row = 0; row < 36; row++) {
+      const t = row / 35;
+      ctx.beginPath();
+      for (let i = 0; i <= 240; i++) {
+        const x = i / 240;
+        const a = x * Math.PI * 2;
+        let y;
+        switch (kind) {
+          case 0: y = .88 - .56 * Math.exp(-70 * (x - .28 - .44*t)**2) - .3*t; break;
+          case 1: ctx.ellipse(.5, .5, .29, .15, Math.PI*t, 0, Math.PI*2); break;
+          case 2: y = .5 + (t-.5)*(.93-.86*x) + .13*Math.sin(a*2); break;
+          case 3: y = .72 - .42*x + .55*(t-.5) + .09*Math.sin(3*a+t*4); break;
+          case 4: y = .28 + .45*t + .23*Math.sin(9*a+t)*Math.exp(-45*(x-.6)**2); break;
+          case 5: y = .3 + .44*t + .15*Math.cos(4*a+t*7); break;
+          default: y = .56 + .16*Math.sin(a*1.7+t*2) + .24*(t-.5) - .19*x;
         }
+        if (kind === 1) break;
+        ctx.lineTo(x, y);
       }
-      // links to the mouse
-      const md = Math.hypot(nodes[a].x - mouse.x, nodes[a].y - mouse.y);
-      if (md < 200) {
-        ctx.strokeStyle = `rgba(${rgb},${(1 - md / 200) * 0.5})`;
-        ctx.beginPath(); ctx.moveTo(nodes[a].x, nodes[a].y); ctx.lineTo(mouse.x, mouse.y); ctx.stroke();
-      }
+      ctx.stroke();
     }
-    for (const n of nodes) {
-      ctx.fillStyle = `rgba(${rgb},0.75)`;
-      ctx.beginPath(); ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2); ctx.fill();
-    }
-    if (heroVisible) rafId = requestAnimationFrame(draw);
   }
-  sizeCanvas();
-  if (reduceMotion) { heroVisible = false; draw(); } else draw();
-  let resizeT;
-  addEventListener('resize', () => { clearTimeout(resizeT); resizeT = setTimeout(() => { sizeCanvas(); if (reduceMotion) draw(); }, 150); });
-  const hero = $('#home');
-  hero.addEventListener('mousemove', e => { const r = canvas.getBoundingClientRect(); mouse.x = e.clientX - r.left; mouse.y = e.clientY - r.top; });
-  hero.addEventListener('mouseleave', () => { mouse.x = mouse.y = -9999; });
-  if (!reduceMotion) {
-    new IntersectionObserver(([entry]) => {
-      const was = heroVisible;
-      heroVisible = entry.isIntersecting;
-      if (heroVisible && !was) draw(); else if (!heroVisible) cancelAnimationFrame(rafId);
-    }).observe(hero);
-  }
+  drawPlot($('#waves'), -1);
+  $$('.plot').forEach(drawPlot);
 
   /* ---------- Headings: split into words for a slide-up reveal ---------- */
   $$('.section__head h2, .contact__info h2').forEach(h => {
@@ -202,58 +150,63 @@
     ['Embeddings', 'genai', [[IV, 'Semantic search over business data']]],
     ['NLP', 'genai', [[IV, 'Understanding open-ended user queries'], ['GitHub projects', 'Fake news detection, resume checker, language detection']]],
     ['Deep Learning (ANN)', 'ml', [['GitHub projects', 'Churn classification ANN and deep-learning notebooks']]],
-    ['Selenium & Web Scraping', 'tools', [['GitHub projects', 'Selenium with Python and web-scraping notebooks']]],
-    ['MongoDB & Qdrant', 'tools', [['GitHub projects', 'Mongo-Explorer / Qdrant-Explorer tool']]],
+    ['Selenium & Web Scraping', 'data', [['GitHub projects', 'Selenium with Python and web-scraping notebooks']]],
+    ['MongoDB & Qdrant', 'data', [['GitHub projects', 'Mongo-Explorer / Qdrant-Explorer tool']]],
     ['AI Chatbot Development', 'genai', [[IV, 'Agentic AI chatbot orchestrating LLM tools']]],
     ['Machine Learning', 'ml', [[IV, 'Models deployed on AWS SageMaker'], [IS, 'ML on spacecraft telemetry'], [CT, 'Regression & classification']]],
     ['Predictive Modeling', 'ml', [[IV, 'Predictive models for business decisions'], [CT, 'Scikit-learn models']]],
     ['Time Series Analysis', 'ml', [[IS, 'Subsystem telemetry time series']]],
     ['Anomaly Detection', 'ml', [[IS, 'Flagging deviations for pre-launch health monitoring']]],
-    ['Market Mix Modeling', 'ml', [[IV, 'Quantifying marketing spend impact across channels']]],
+    ['Market Mix Modeling', 'analytics', [[IV, 'Quantifying marketing spend impact across channels']]],
     ['Regression', 'ml', [[IV, 'Market Mix Models'], [CT, 'Regression on government datasets']]],
-    ['Feature Engineering', 'ml', [[IV, 'Feature pipelines for ML models'], [IS, 'Features from telemetry readings']]],
-    ['Statistical Analysis', 'ml', [[IV, 'Marketing & business analytics'], [CT, 'Statistical reports for stakeholders']]],
+    ['Feature Engineering', 'tools', [[IV, 'Feature pipelines for ML models'], [IS, 'Features from telemetry readings']]],
+    ['Statistical Analysis', 'analytics', [[IV, 'Marketing & business analytics'], [CT, 'Statistical reports for stakeholders']]],
     ['Python', 'tools', [[IV, 'GenAI + ML development'], [IS, 'Anomaly detection models'], [CT, 'Data cleaning & EDA']]],
     ['Pandas', 'tools', [[IV, 'End-to-end data analysis'], [CT, 'Cleaning government datasets']]],
     ['NumPy', 'tools', [[CT, 'Numerical analysis & EDA'], [IV, 'Data transformation']]],
     ['Scikit-learn', 'tools', [[CT, 'Regression & classification'], [IS, 'ML models on telemetry']]],
     ['AWS SageMaker', 'tools', [[IV, 'Deploying ML models & GenAI tools to production']]],
     ['Git & GitHub', 'tools', [[IV, 'Version control for ML & GenAI code']]],
-    ['SQL', 'tools', [[CT, 'Part of the Data Analytics course'], [GG, 'Querying data for analysis']]],
-    ['Big Data', 'tools', [[SM, 'Handling and analysing large datasets']]],
-    ['Hadoop', 'tools', [[SM, 'Distributed storage & processing']]],
-    ['Spark', 'tools', [[SM, 'Large-scale data processing']]],
+    ['SQL', 'data', [[CT, 'Part of the Data Analytics course'], [GG, 'Querying data for analysis']]],
+    ['Big Data', 'data', [[SM, 'Handling and analysing large datasets']]],
+    ['Hadoop', 'data', [[SM, 'Distributed storage & processing']]],
+    ['Spark', 'data', [[SM, 'Large-scale data processing']]],
     ['R', 'tools', [[GG, 'Data analysis with R programming']]],
-    ['Power BI', 'tools', [[IV, 'Business data visualization'], [SM, 'Visualizing big-data insights']]],
-    ['Tableau', 'tools', [[CT, 'Stakeholder dashboards'], [GG, 'Sharing data through visualization']]],
-    ['Excel', 'tools', [[CT, 'Advanced Excel for data cleaning and exploration'], [GG, 'Spreadsheets for analysis']]],
-    ['EDA', 'tools', [[IV, 'Raw business data → insights'], [CT, 'Missing-value handling & exploration']]],
-    ['Data Visualization', 'tools', [[IV, 'Communicating insights'], [CT, 'Trend dashboards']]],
+    ['Power BI', 'analytics', [[IV, 'Business data visualization'], [SM, 'Visualizing big-data insights']]],
+    ['Tableau', 'analytics', [[CT, 'Stakeholder dashboards'], [GG, 'Sharing data through visualization']]],
+    ['Excel', 'analytics', [[CT, 'Advanced Excel for data cleaning and exploration'], [GG, 'Spreadsheets for analysis']]],
+    ['EDA', 'analytics', [[IV, 'Raw business data → insights'], [CT, 'Missing-value handling & exploration']]],
+    ['Data Visualization', 'analytics', [[IV, 'Communicating insights'], [CT, 'Trend dashboards']]],
   ];
-  const catName = { genai: 'GenAI & LLMs', ml: 'Machine Learning', tools: 'Tools' };
-  const chips = $('#chips'), panel = $('#skillPanel');
-  skills.forEach(([name, cat, uses], idx) => {
-    const b = document.createElement('button');
-    b.className = 'chip';
-    b.style.setProperty('--i', idx);
-    b.dataset.cat = cat;
-    b.innerHTML = `<i></i>${name}`;
-    b.addEventListener('click', () => {
-      $$('.chip', chips).forEach(c => c.classList.remove('selected'));
-      b.classList.add('selected');
-      panel.innerHTML = `<span class="cat">${catName[cat]}</span><h3>${name}</h3><ul>${uses
-        .map(([where, what], k) => `<li style="animation-delay:${k * 80}ms"><b>${where}</b><span>${what}</span></li>`)
-        .join('')}</ul>`;
-      if (innerWidth <= 980) panel.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'nearest' });
-    });
-    chips.appendChild(b);
+  const domains = [
+    ['genai', 'Generative AI', 'Search, language models and agents'],
+    ['ml', 'Machine learning', 'Prediction and anomaly detection'],
+    ['data', 'Data engineering', 'Collection, storage and processing'],
+    ['analytics', 'Analytics & BI', 'Statistics, reporting and visualization'],
+    ['tools', 'Programming & ML tools', 'Libraries, deployment and version control']
+  ];
+  const domainMenu = $('#domains');
+  const examples = $('#examples');
+  function showDomain(key) {
+    const items = skills.filter(([, category]) => category === key);
+    for (const button of domainMenu.children) {
+      button.setAttribute('aria-pressed', button.dataset.key === key);
+    }
+    examples.innerHTML = items.map(([name, , uses], i) => `
+      <details name="application" style="--row:${i}" ${i === 0 ? 'open' : ''}>
+        <summary>${name}</summary>
+        <ul>${uses.map(([where, how]) => `<li><b>${where}</b>${how}</li>`).join('')}</ul>
+      </details>`).join('');
+  }
+  domains.forEach(([key, title, description], i) => {
+    const button = document.createElement('button');
+    button.dataset.key = key;
+    button.setAttribute('aria-controls', 'examples');
+    button.innerHTML = `<span>0${i+1}</span><b>${title}<small>${description}</small></b>`;
+    button.onclick = () => showDomain(key);
+    domainMenu.append(button);
   });
-  $$('#skillTabs .tab').forEach(t => t.addEventListener('click', () => {
-    $$('#skillTabs .tab').forEach(x => x.classList.remove('active'));
-    t.classList.add('active');
-    const cat = t.dataset.cat;
-    $$('.chip', chips).forEach(c => c.classList.toggle('hidden', cat !== 'all' && c.dataset.cat !== cat));
-  }));
+  showDomain('genai');
 
   /* ---------- Experience accordion ---------- */
   $$('.job__head').forEach(h => h.addEventListener('click', () => {
@@ -313,7 +266,9 @@
     { src: 'Skills', text: "Core skills: Generative AI, LLMs, Agentic AI, RAG, MCP, prompt engineering, embeddings, NLP; machine learning, time series, anomaly detection, regression, feature engineering; Python, SQL, R, Pandas, NumPy, Scikit-learn, AWS SageMaker, Hadoop, Spark, Git, Power BI, Tableau and Excel.", extra: 'skills stack tech technologies tools know languages programming python' },
     { src: 'Contact', text: "You can reach him at kumar.aditya.datascientist@gmail.com, by phone at +91 7205985622, or on LinkedIn at linkedin.com/in/kumar34aditya. His GitHub is github.com/Kumar19Aditya. He's based in Bhubaneswar, Odisha, India.", extra: 'contact email reach hire linkedin location where based live phone' },
     { src: 'Languages', text: "He speaks Hindi (native), Odia (full professional) and English (professional working; EF SET B2 Upper Intermediate).", extra: 'speak spoken languages language english' },
-    { src: 'GitHub', text: "His GitHub (github.com/Kumar19Aditya) has 29 public repositories. Pinned ones include Machine-Learning, Fake-News-Detection-Using-NLP, Resume-Checker-using-NLP, Multiple-Disease-Prediction-Project, Churn-Classification-ANN and Selenium-Using-Python.", extra: 'github repos repositories code projects open source personal side portfolio nlp deep learning' },
+    { src: 'GitHub', text: "Try six sample demos under Work, including CiteLens, RMS, Mongo Explorer, disaster message classification, resume screening and churn prediction. Source code is at github.com/Kumar19Aditya.", extra: 'github repos repositories code projects open source personal side portfolio nlp deep learning' },
+    { src: 'CiteLens', text: "CiteLens answers questions about long documents using hybrid retrieval with BGE-M3, Qdrant, MongoDB, FastAPI and Groq.", extra: 'citelens document search rag' },
+    { src: 'RMS', text: "RMS lets hotel guests scan a QR code to order room service. The React and FastAPI app uses MongoDB and updates kitchen orders through WebSockets.", extra: 'rms hotel restaurant food ordering' },
   ];
   const STOP = new Set('a an the is are was were be been of to in on at for and or with by from as it its he his him what which who how does did do can you me tell about i my your this that has have had any some'.split(' '));
   const tok = s => s.toLowerCase().replace(/[^a-z0-9%+ ]/g, ' ').split(/\s+/).filter(w => w && !STOP.has(w))
@@ -352,6 +307,7 @@
      Leave empty to use the offline BM25 answers only. */
   const APP_CONFIG = window.APP_CONFIG || {};
   const CHAT_ENDPOINT = APP_CONFIG.chatEndpoint || '';
+  if (CHAT_ENDPOINT) $('#chatMode').textContent = 'AI with resume search';
   const history = [];
   let busy = false;
 
@@ -442,47 +398,94 @@
   /* ---------- Contact ---------- */
   $$('[data-copy]').forEach(el => el.addEventListener('click', async () => {
     const value = el.dataset.copy;
-    try { await navigator.clipboard.writeText(value); showToast(`${el.dataset.label || 'Text'} copied to clipboard ✓`); }
+    try {
+      await navigator.clipboard.writeText(value);
+      el.classList.add('copied');
+      setTimeout(() => el.classList.remove('copied'), 1600);
+      showToast(`${el.dataset.label || 'Text'} copied to clipboard ✓`);
+    }
     catch { showToast(value); }
   }));
   /* Contact form → Web3Forms → your Gmail inbox */
   const WEB3FORMS_KEY = (window.APP_CONFIG || {}).web3formsKey || '';
   const contactForm = $('#contactForm'), formNote = $('#formNote');
   const sendBtn = $('button[type="submit"]', contactForm);
-  function setNote(msg, kind) { formNote.textContent = msg; formNote.className = 'form-note' + (kind ? ' ' + kind : ''); }
+  const draft = $('#emailDraft');
+  const sendLabel = $('span', sendBtn);
+  const fields = $$('input:not(.hp), textarea', contactForm);
+  const idleLabel = WEB3FORMS_KEY ? 'Send message' : 'Prepare email';
+  const hint = WEB3FORMS_KEY ? '' : 'You’ll send the draft from your email app.';
+  const recipient = 'kumar.aditya.datascientist@gmail.com';
+  for (let i = 0; i < 20; i++) {
+    const spark = document.createElement('i');
+    spark.style.setProperty('--angle', (i * 18) + 'deg');
+    spark.style.setProperty('--distance', (55 + i % 4 * 16) + 'px');
+    $('.sparks', contactForm).append(spark);
+  }
+
+  function formState(state, label, message) {
+    contactForm.dataset.state = state;
+    sendLabel.textContent = label;
+    formNote.textContent = message;
+    draft.hidden = state !== 'draft';
+    if (draft.hidden) draft.removeAttribute('href');
+    sendBtn.disabled = state === 'sending';
+    fields.forEach(field => field.readOnly = sendBtn.disabled);
+  }
+  formState('idle', idleLabel, hint);
+  contactForm.addEventListener('input', e => {
+    e.target.setCustomValidity('');
+    if (!sendBtn.disabled) formState('idle', idleLabel, hint);
+  });
 
   contactForm.addEventListener('submit', async e => {
     e.preventDefault();
-    if (!WEB3FORMS_KEY) {
-      setNote('The contact form isn\'t configured yet. Please email me at kumar.aditya.datascientist@gmail.com.', 'err');
-      return;
+    if (sendBtn.disabled) return;
+    for (const field of fields) {
+      if (!field.value.trim()) {
+        field.setCustomValidity('Please enter a value.');
+        field.reportValidity();
+        return;
+      }
     }
     const formData = new FormData(contactForm);
-    const name = (formData.get('name') || '').toString().trim();
-    formData.append('access_key', WEB3FORMS_KEY);
-    formData.append('subject', `Portfolio message from ${name || 'a visitor'}`);
-    formData.append('from_name', 'Kumar Aditya Portfolio');
-
-    const original = sendBtn.textContent;
-    sendBtn.textContent = 'Sending…';
-    sendBtn.disabled = true;
-    setNote('');
-
-    try {
-      const res = await fetch('https://api.web3forms.com/submit', { method: 'POST', body: formData, headers: { Accept: 'application/json' } });
-      const data = await res.json().catch(() => ({}));
-      if (res.ok && data.success !== false) {
-        setNote(`Thanks${name ? ', ' + name.split(' ')[0] : ''}! Your message has been sent, and I'll get back to you soon.`, 'ok');
-        showToast('Message sent ✓');
-        contactForm.reset();
-      } else {
-        setNote('Couldn\'t send: ' + (data.message || 'please try again, or email me directly.'), 'err');
+    const name = formData.get('name').trim();
+    const subject = 'Portfolio message from ' + name;
+    if (!WEB3FORMS_KEY) {
+      if (contactForm.dataset.state === 'draft') {
+        draft.click();
+        return;
       }
-    } catch (err) {
-      setNote('Network error. Please try again, or email me at kumar.aditya.datascientist@gmail.com.', 'err');
+      const body = formData.get('message').trim() + '\n\n' + name + '\n' + formData.get('email');
+      draft.href = 'mailto:' + recipient + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+      formState('draft', 'Draft ready', 'Finish sending in your email app.');
+      draft.focus({ preventScroll: true });
+      draft.scrollIntoView({block:'nearest', behavior:reduceMotion ? 'instant' : 'smooth'});
+      return;
+    }
+
+    formData.append('access_key', WEB3FORMS_KEY);
+    formData.append('subject', subject);
+    formData.append('from_name', 'Kumar Aditya Portfolio');
+    formState('sending', 'Sending…', 'Sending your message…');
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 20000);
+    try {
+      const res = await fetch('https://api.web3forms.com/submit', {
+        method: 'POST', body: formData, headers: { Accept: 'application/json' },
+        signal: controller.signal
+      });
+      const data = await res.json();
+      if (res.ok && data?.success === true) {
+        contactForm.reset();
+        formState('sent', 'Message sent', 'Thanks, ' + name.split(/\s+/)[0] + '! I’ll get back to you soon.');
+      } else {
+        formState('error', 'Try again', 'Message not accepted. Please retry or email ' + recipient + '.');
+      }
+    } catch {
+      formState('error', 'Try again', 'Couldn’t confirm delivery. Your message is still here.');
     } finally {
-      sendBtn.textContent = original;
-      sendBtn.disabled = false;
+      clearTimeout(timeout);
     }
   });
 
@@ -492,12 +495,8 @@
   const repos = [
     ['Machine-Learning', 'Machine learning algorithms, hyperparameter tuning and advanced concepts.', 'Jupyter Notebook', true],
     ['Fake-News-Detection-Using-NLP', 'Detecting fake news using NLP techniques.', 'Jupyter Notebook', true],
-    ['Resume-Checker-using-NLP', 'Checking and analysing resumes with NLP.', 'Jupyter Notebook', true],
     ['Multiple-Disease-Prediction-Project', 'Predicting multiple diseases with machine learning models.', 'Jupyter Notebook', true],
-    ['Churn-Classification-ANN', 'Customer churn classification with an artificial neural network.', 'Jupyter Notebook', true],
     ['Selenium-Using-Python', 'Selenium using Python.', 'Jupyter Notebook', true],
-    ['Mongo-Explorer-Qdrant-Explorer', 'A comprehensive way to visualize, understand and export MongoDB records.', 'Python', false],
-    ['Disaster-Message-Classification', 'Classifying disaster-response messages.', 'Jupyter Notebook', false],
     ['Language-Detection', 'Detecting the language of a piece of text.', 'Jupyter Notebook', false],
   ];
   const repoIcon = '<svg viewBox="0 0 16 16"><path d="M2 2.5A2.5 2.5 0 0 1 4.5 0h8.75a.75.75 0 0 1 .75.75v12.5a.75.75 0 0 1-.75.75h-2.5a.75.75 0 0 1 0-1.5h1.75v-2h-8a1 1 0 0 0-.71 1.71.75.75 0 0 1-1.06 1.06A2.49 2.49 0 0 1 2 11.5zm10.5-1h-8a1 1 0 0 0-1 1v6.71A2.5 2.5 0 0 1 4.5 9h8zM5 12.25V16l1.5-1 1.5 1v-3.75z"/></svg>';
@@ -643,50 +642,6 @@
     showToast('Downloading resume…');
   });
 
-
-  /* ---------- Tech marquee: duplicate the group for a seamless loop ---------- */
-  const mTrack = $('.marquee__track');
-  if (mTrack) mTrack.appendChild($('.marquee__group', mTrack).cloneNode(true));
-
-  /* ---------- Section labels: "decode" effect when they scroll into view ---------- */
-  if (!reduceMotion) {
-    const GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%&@$<>/=+*';
-    const decode = el => {
-      const final = el.dataset.text || el.textContent;
-      el.dataset.text = final;
-      const start = performance.now(), dur = 900;
-      (function frame(now) {
-        const p = Math.min(1, (now - start) / dur);
-        const fixed = Math.floor(p * final.length);
-        let out = '';
-        for (let i = 0; i < final.length; i++) {
-          const ch = final[i];
-          out += i < fixed || ch === ' ' || ch === '·' ? ch : GLYPHS[(Math.random() * GLYPHS.length) | 0];
-        }
-        el.textContent = out;
-        if (p < 1) requestAnimationFrame(frame); else el.textContent = final;
-      })(start);
-    };
-    const eyeObs = new IntersectionObserver(entries => entries.forEach(e => {
-      if (e.isIntersecting) { decode(e.target); eyeObs.unobserve(e.target); }
-    }), { threshold: 0.8 });
-    $$('.eyebrow').forEach(el => eyeObs.observe(el));
-  }
-
-  /* ---------- Hero photo: gentle scroll parallax ---------- */
-  const photo = $('.photo');
-  if (photo && !reduceMotion) {
-    let ticking = false;
-    addEventListener('scroll', () => {
-      if (ticking) return;
-      ticking = true;
-      requestAnimationFrame(() => {
-        const y = window.scrollY;
-        if (y < innerHeight * 1.2) photo.style.setProperty('--py', Math.min(y * 0.12, 90).toFixed(1) + 'px');
-        ticking = false;
-      });
-    }, { passive: true });
-  }
 
   $('#year').textContent = new Date().getFullYear();
 })();

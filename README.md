@@ -2,14 +2,15 @@
 
 Personal portfolio of **Kumar Aditya**, Data Scientist (GenAI · Agentic AI · RAG · ML).
 
-An interactive blue-and-white single-page site with an **AI "Ask my resume" chatbot**. The chatbot is an LLM grounded only on my resume, served from a serverless backend so the API key never reaches the browser.
+An interactive single-page portfolio with an **AI "Ask my resume" chatbot**. The chatbot is an LLM grounded only on my resume, served from a serverless backend so the API key never reaches the browser.
 
 ## Features
-- Animated neural-network hero, typing effect, scroll reveals, light/dark mode
-- Filterable skills with "where I've used it" details, expandable experience timeline
+- Six interactive GitHub project demos in public/showcase.js and public/showcase.css. All use browser-local sample data and preset examples.
+- Skippable particle intro, portrait hero, interactive 3D project gallery, scroll reveals, light/dark mode
+- Five skill categories with expandable examples, expandable experience timeline
 - Featured work and GitHub repositories, certificate viewer (PDFs in a modal)
 - **Ask my resume**: `openai/gpt-oss-120b` on Groq with a strict, resume-only system prompt, automatic fallback to `qwen/qwen3.8-27b`, and an in-browser **BM25** retriever as an offline fallback
-- Contact form delivered to email via Web3Forms
+- Contact form with animated Web3Forms submission and a mailto draft fallback when no access key is configured
 
 ## Structure
 ```

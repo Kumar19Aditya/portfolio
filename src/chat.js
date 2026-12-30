@@ -82,7 +82,9 @@ Work:
 ## GitHub (github.com/Kumar19Aditya): 29 public repositories
 Pinned: Machine-Learning (ML algorithms, hyperparameter tuning, advanced concepts), Fake-News-Detection-Using-NLP, Resume-Checker-using-NLP, Multiple-Disease-Prediction-Project, Churn-Classification-ANN, Selenium-Using-Python.
 Others include: Mongo-Explorer-Qdrant-Explorer (visualize, understand and export MongoDB records), Disaster-Message-Classification, Language-Detection, Deep-Learning, Natural-Language-Processing, EDA-in-Python, PowerBI-Projects, SAMSUNG-Innvovation-Campus-Project, CTTC-Internship, Streamlit, Data_Visualization.
-Most repositories are Jupyter Notebook / Python projects. Detailed descriptions of individual repos are not available here.
+CiteLens: document Q&A using hybrid retrieval, BGE-M3, Qdrant, MongoDB, FastAPI and Groq.
+RMS: hotel room service via QR codes, React, FastAPI, MongoDB and WebSockets for kitchen updates.
+The portfolio includes interactive sample demos of these two projects, Mongo Explorer, disaster message classification, resume screening and churn prediction. Demo outputs are illustrative.
 `.trim();
 
 const SYSTEM_PROMPT = `You are "Aditya's resume assistant", a chatbot on the personal portfolio website of Kumar Aditya, a Data Scientist. Visitors are mostly recruiters, hiring managers and fellow engineers.

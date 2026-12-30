@@ -6,7 +6,7 @@
   <title>Kumar Aditya — Data Scientist</title>
   <meta name="description" content="Kumar Aditya — Data Scientist building production Generative AI, Agentic AI, RAG pipelines and Market Mix Models." />
   <link rel="canonical" href="https://kumaraditya.in/" />
-  <meta name="theme-color" content="#1d5cff" />
+  <meta name="theme-color" content="#ff5627" />
   <link rel="icon" href="/favicon.ico" sizes="any" />
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png" />
@@ -50,24 +50,32 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="showcase.css" />
+  <link rel="stylesheet" href="credentials.css" />
   <script>
     try { if (localStorage.getItem('theme') === 'dark') document.documentElement.setAttribute('data-theme', 'dark'); } catch (e) {}
     if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('motion');
   </script>
 </head>
 <body>
+  <dialog id="opener" aria-label="Kumar Aditya portfolio introduction">
+    <canvas aria-hidden="true"></canvas>
+    <div class="open-label">Kumar Aditya <span>/ Data Scientist</span></div>
+    <button>Skip intro ↗</button>
+    <div class="open-track"></div>
+  </dialog>
+  <script src="opening.js"></script>
   <div class="progress" id="progress"></div>
-  <div class="cursor-glow" id="cursorGlow" aria-hidden="true"></div>
 
   <!-- ============ NAV ============ -->
   <header class="nav" id="nav">
     <div class="nav__inner container">
       <a href="#home" class="logo">KA<span>.</span></a>
       <nav class="nav__links" id="navLinks">
+        <a href="#work">Work</a>
         <a href="#about">About</a>
         <a href="#skills">Skills</a>
         <a href="#experience">Experience</a>
-        <a href="#work">Work</a>
         <a href="#ask">Ask AI</a>
         <a href="#contact">Contact</a>
       </nav>
@@ -96,7 +104,7 @@
             </a>
           </div>
         </div>
-        <button class="icon-btn burger" id="burger" aria-label="Open menu"><span></span><span></span><span></span></button>
+        <button class="icon-btn burger" id="burger" aria-controls="navLinks" aria-expanded="false" aria-label="Open menu"><span></span><span></span><span></span></button>
       </div>
     </div>
   </header>
@@ -104,21 +112,26 @@
   <main>
     <!-- ============ HERO ============ -->
     <section class="hero" id="home">
-      <div class="aurora" aria-hidden="true"><span></span><span></span><span></span></div>
-      <canvas id="network" aria-hidden="true"></canvas>
-      <div class="container hero__grid">
-        <div class="hero__text">
-          <span class="pill"><span class="dot"></span> Data Scientist · GenAI &amp; Agentic AI</span>
-          <h1 class="hero__title"><span class="w"><span>Hi,</span></span> <span class="w"><span>I'm</span></span> <span class="w"><span class="grad shimmer">Kumar</span></span> <span class="w"><span class="grad shimmer">Aditya</span></span></h1>
-          <p class="hero__typed">I build <span id="typed" class="typed"></span><span class="caret">|</span></p>
-          <p class="hero__lead">
-            Delivering production <strong>Generative AI</strong> and <strong>Agentic AI</strong> systems — RAG pipelines,
-            semantic search and LLM chatbots — backed by a strong foundation in machine learning, statistics and Market Mix Modeling.
-          </p>
-          <div class="hero__cta">
-            <a href="#work" class="btn btn--primary magnetic">View my work →</a>
-            <a href="#ask" class="btn btn--ghost magnetic">Ask my AI resume</a>
+      <div class="container">
+        <div class="intro">
+          <div class="intro__copy">
+            <p class="role">Data Scientist</p>
+            <h1>Kumar<br>Aditya<span>.</span></h1>
+            <p class="summary">I build AI agents, search systems and machine learning models at <strong>InvoLead</strong>.</p>
+            <div class="actions">
+              <a href="#work" class="btn btn--primary">Try my projects <span aria-hidden="true">&#8600;</span></a>
+              <a href="#ask" class="btn btn--ghost"><svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true"><path d="M10 3Q11 12 20 13Q11 14 10 23Q9 14 0 13Q9 12 10 3M19 0Q19 5 24 5Q19 6 19 11Q18 6 13 5Q18 5 19 0"/></svg>Ask my AI</a>
+            </div>
           </div>
+          <div class="portrait">
+            <div class="sun"></div>
+            <canvas id="waves" width="1500" height="900" aria-hidden="true"></canvas>
+            <img src="profile-cutout.png" alt="Kumar Aditya" width="800" height="800" fetchpriority="high">
+            <span class="cross" aria-hidden="true">+</span>
+            <span class="cross" aria-hidden="true">+</span>
+          </div>
+        </div>
+        <div class="rail">
           <div class="hero__social">
             <a href="https://www.linkedin.com/in/kumar34aditya" target="_blank" rel="noopener" aria-label="LinkedIn">
               <svg viewBox="0 0 24 24"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9h4v12H3zM9 9h3.8v1.7h.1c.5-1 1.8-2 3.8-2 4 0 4.8 2.6 4.8 6V21h-4v-5.6c0-1.3 0-3-1.9-3s-2.1 1.4-2.1 2.9V21H9z"/></svg>
@@ -132,33 +145,109 @@
             <a href="tel:+917205985622" aria-label="Phone">
               <svg viewBox="0 0 24 24"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg>
             </a>
-            <span class="loc">📍 Bhubaneswar, Odisha, India</span>
           </div>
-        </div>
-
-        <div class="hero__card tilt">
-          <div class="photo">
-            <div class="photo__aura" aria-hidden="true"></div>
-            <div class="photo__ring"></div>
-            <div class="photo__frame">
-              <div class="photo__grid" aria-hidden="true"></div>
-              <div class="photo__glow" aria-hidden="true"></div>
-              <span class="photo__orbit" aria-hidden="true"><i></i><i></i></span>
-              <img src="profile-cutout.png" alt="Kumar Aditya" width="800" height="800" />
-            </div>
-          </div>
-          <div class="float-badge fb1">🚀 ISRO alum</div>
-          <div class="float-badge fb2">🤖 Agentic AI</div>
-          <div class="float-badge fb3">📈 &gt;80% RAG accuracy</div>
+          <span class="place"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="10" r="3"/><path d="M20 10Q20 15 12 22Q4 15 4 10a8 8 0 1 1 16 0Z"/></svg>Bhubaneswar, India <time id="localTime"></time></span>
         </div>
       </div>
-      <a href="#stats" class="scroll-hint" aria-label="Scroll down"><span></span></a>
     </section>
 
-    <!-- ============ TECH MARQUEE ============ -->
-    <div class="marquee" aria-hidden="true">
-      <div class="marquee__track"><div class="marquee__group"><span>Generative AI</span><i>✦</i><span>Agentic AI</span><i>✦</i><span>RAG</span><i>✦</i><span>Model Context Protocol</span><i>✦</i><span>LLMs</span><i>✦</i><span>Python</span><i>✦</i><span>AWS SageMaker</span><i>✦</i><span>Market Mix Modeling</span><i>✦</i><span>Time Series</span><i>✦</i><span>Anomaly Detection</span><i>✦</i><span>Embeddings</span><i>✦</i><span>Spark</span><i>✦</i><span>Power BI</span><i>✦</i></div></div>
-    </div>
+    <!-- ============ WORK ============ -->
+    <section class="section" id="work">
+      <div class="container">
+        <div class="section__head reveal">
+          <span class="eyebrow">01 / Portfolio</span>
+          <h2>Selected work</h2>
+        </div>
+        <div class="showcase reveal">
+          <div id="demoMenu" role="group" aria-label="Choose a project"></div>
+          <div class="theater">
+            <div class="sculpture">
+              <canvas id="cloud" aria-hidden="true"></canvas>
+              <span id="projectType"></span>
+              <div class="playback">
+                <button id="previous" aria-label="Previous project">←</button>
+                <button id="next" aria-label="Next project">→</button>
+              </div>
+              <button id="freeze" aria-label="Pause animation">Ⅱ</button>
+            </div>
+            <div class="stage">
+            <div class="stage-bar"><span>Interactive preview</span><span id="demoCount"></span></div>
+            <div id="demoPanel" aria-live="polite"></div>
+            <small>Runs locally with sample data. No live models or external transactions.</small>
+            </div>
+          </div>
+        </div>
+        <h3 class="professional">Professional work</h3>
+        <div class="tabs reveal" id="workTabs">
+          <button class="tab active" data-f="all">All</button>
+          <button class="tab" data-f="genai">GenAI</button>
+          <button class="tab" data-f="ml">ML</button>
+          <button class="tab" data-f="analytics">Analytics</button>
+        </div>
+        <div class="projects" id="projects">
+          <article class="project reveal" data-cat="genai">
+            <canvas class="plot" width="800" height="350" aria-hidden="true"></canvas>
+            <h3>RAG Information Retrieval</h3>
+            <p>Production retrieval pipeline with embeddings and semantic search. Beat the <b>80% accuracy</b> bar in UAT against a global provider's equivalent product.</p>
+            <div class="project__tags"><span>RAG</span><span>Embeddings</span><span>LLMs</span></div>
+            <span class="project__org">InvoLead</span>
+          </article>
+          <article class="project reveal" data-cat="genai">
+            <canvas class="plot" width="800" height="350" aria-hidden="true"></canvas>
+            <h3>Agentic AI Chatbot</h3>
+            <p>Chatbot with intelligent query routing that orchestrates LLM tools and retrieval pipelines to answer open-ended questions.</p>
+            <div class="project__tags"><span>Agentic AI</span><span>MCP</span><span>Tool use</span></div>
+            <span class="project__org">InvoLead</span>
+          </article>
+          <article class="project reveal" data-cat="genai">
+            <canvas class="plot" width="800" height="350" aria-hidden="true"></canvas>
+            <h3>Smart Query Filtering</h3>
+            <p>A filtering layer that cut end-to-end query latency, speeding up responses for downstream analytics products.</p>
+            <div class="project__tags"><span>Latency</span><span>IR Systems</span><span>Python</span></div>
+            <span class="project__org">InvoLead</span>
+          </article>
+          <article class="project reveal" data-cat="ml">
+            <canvas class="plot" width="800" height="350" aria-hidden="true"></canvas>
+            <h3>Market Mix Modeling</h3>
+            <p>Models quantifying marketing spend impact across channels, enabling data-driven budget allocation decisions.</p>
+            <div class="project__tags"><span>MMM</span><span>Regression</span><span>Statistics</span></div>
+            <span class="project__org">InvoLead</span>
+          </article>
+          <article class="project reveal" data-cat="ml">
+            <canvas class="plot" width="800" height="350" aria-hidden="true"></canvas>
+            <h3>Spacecraft Anomaly Detection</h3>
+            <p>Anomaly detection on time-series telemetry from spacecraft subsystems to support pre-launch health monitoring.</p>
+            <div class="project__tags"><span>Time Series</span><span>Anomaly Detection</span></div>
+            <span class="project__org">URSC, ISRO</span>
+          </article>
+          <article class="project reveal" data-cat="analytics">
+            <canvas class="plot" width="800" height="350" aria-hidden="true"></canvas>
+            <h3>Big Data Analytics</h3>
+            <p>Processing and analysing large datasets with Hadoop and Spark, and turning the results into Power BI visualizations.</p>
+            <div class="project__tags"><span>Hadoop</span><span>Spark</span><span>Power BI</span></div>
+            <span class="project__org">Samsung</span>
+          </article>
+          <article class="project reveal" data-cat="analytics">
+            <canvas class="plot" width="800" height="350" aria-hidden="true"></canvas>
+            <h3>Government Data Dashboards</h3>
+            <p>EDA, cleaning and Tableau dashboards on real-world government datasets, plus regression &amp; classification models.</p>
+            <div class="project__tags"><span>Tableau</span><span>Pandas</span><span>Scikit-learn</span></div>
+            <span class="project__org">CTTC (MSME)</span>
+          </article>
+        </div>
+
+        <div class="gh reveal">
+          <div class="gh__head">
+            <div>
+              <h3>More on GitHub</h3>
+              <p class="muted">Pinned and selected repositories: ML, NLP and deep-learning notebooks and tools.</p>
+            </div>
+            <a href="https://github.com/Kumar19Aditya?tab=repositories" target="_blank" rel="noopener" class="btn btn--ghost btn--sm">View all 29 repos ↗</a>
+          </div>
+          <div class="repos" id="repos"></div>
+        </div>
+      </div>
+    </section>
 
     <!-- ============ STATS ============ -->
     <section class="stats" id="stats">
@@ -174,7 +263,7 @@
     <section class="section" id="about">
       <div class="container about">
         <div class="section__head reveal">
-          <span class="eyebrow">01 · About</span>
+          <span class="eyebrow">02 / About</span>
           <h2>Turning data into decisions — and LLMs into products.</h2>
         </div>
         <div class="about__grid">
@@ -210,24 +299,12 @@
     <section class="section section--tint" id="skills">
       <div class="container">
         <div class="section__head reveal">
-          <span class="eyebrow">02 · Skills</span>
-          <h2>My toolkit</h2>
-          <p class="muted">Filter by category, then click any skill to see where I've applied it.</p>
+          <span class="eyebrow">03 / Skills</span>
+          <h2>Skills in practice</h2>
         </div>
-        <div class="tabs reveal" id="skillTabs">
-          <button class="tab active" data-cat="all">All</button>
-          <button class="tab" data-cat="genai">GenAI &amp; LLMs</button>
-          <button class="tab" data-cat="ml">Machine Learning</button>
-          <button class="tab" data-cat="tools">Tools</button>
-        </div>
-        <div class="skills__wrap">
-          <div class="chips reveal" id="chips"></div>
-          <aside class="skill-panel reveal" id="skillPanel">
-            <div class="skill-panel__empty">
-              <div class="pulse-icon">✦</div>
-              <p>Select a skill to see where I've used it.</p>
-            </div>
-          </aside>
+        <div class="expertise">
+          <div id="domains" role="group" aria-label="Skill categories"></div>
+          <div id="examples" aria-live="polite"></div>
         </div>
       </div>
     </section>
@@ -236,7 +313,7 @@
     <section class="section" id="experience">
       <div class="container">
         <div class="section__head reveal">
-          <span class="eyebrow">03 · Experience</span>
+          <span class="eyebrow">04 / Experience</span>
           <h2>Where I've worked</h2>
         </div>
         <div class="timeline" id="timeline">
@@ -339,96 +416,18 @@
       </div>
     </section>
 
-    <!-- ============ WORK ============ -->
-    <section class="section section--tint" id="work">
-      <div class="container">
-        <div class="section__head reveal">
-          <span class="eyebrow">04 · Featured Work</span>
-          <h2>Things I've built</h2>
-        </div>
-        <div class="tabs reveal" id="workTabs">
-          <button class="tab active" data-f="all">All</button>
-          <button class="tab" data-f="genai">GenAI</button>
-          <button class="tab" data-f="ml">ML</button>
-          <button class="tab" data-f="analytics">Analytics</button>
-        </div>
-        <div class="projects" id="projects">
-          <article class="project tilt reveal" data-cat="genai">
-            <div class="project__icon">🔎</div>
-            <h3>RAG Information Retrieval</h3>
-            <p>Production retrieval pipeline with embeddings and semantic search. Beat the <b>80% accuracy</b> bar in UAT against a global provider's equivalent product.</p>
-            <div class="project__tags"><span>RAG</span><span>Embeddings</span><span>LLMs</span></div>
-            <span class="project__org">InvoLead</span>
-          </article>
-          <article class="project tilt reveal" data-cat="genai">
-            <div class="project__icon">🤖</div>
-            <h3>Agentic AI Chatbot</h3>
-            <p>Chatbot with intelligent query routing that orchestrates LLM tools and retrieval pipelines to answer open-ended questions.</p>
-            <div class="project__tags"><span>Agentic AI</span><span>MCP</span><span>Tool use</span></div>
-            <span class="project__org">InvoLead</span>
-          </article>
-          <article class="project tilt reveal" data-cat="genai">
-            <div class="project__icon">⚡</div>
-            <h3>Smart Query Filtering</h3>
-            <p>A filtering layer that cut end-to-end query latency, speeding up responses for downstream analytics products.</p>
-            <div class="project__tags"><span>Latency</span><span>IR Systems</span><span>Python</span></div>
-            <span class="project__org">InvoLead</span>
-          </article>
-          <article class="project tilt reveal" data-cat="ml">
-            <div class="project__icon">📈</div>
-            <h3>Market Mix Modeling</h3>
-            <p>Models quantifying marketing spend impact across channels, enabling data-driven budget allocation decisions.</p>
-            <div class="project__tags"><span>MMM</span><span>Regression</span><span>Statistics</span></div>
-            <span class="project__org">InvoLead</span>
-          </article>
-          <article class="project tilt reveal" data-cat="ml">
-            <div class="project__icon">🛰️</div>
-            <h3>Spacecraft Anomaly Detection</h3>
-            <p>Anomaly detection on time-series telemetry from spacecraft subsystems to support pre-launch health monitoring.</p>
-            <div class="project__tags"><span>Time Series</span><span>Anomaly Detection</span></div>
-            <span class="project__org">URSC, ISRO</span>
-          </article>
-          <article class="project tilt reveal" data-cat="analytics">
-            <div class="project__icon">🗄️</div>
-            <h3>Big Data Analytics</h3>
-            <p>Processing and analysing large datasets with Hadoop and Spark, and turning the results into Power BI visualizations.</p>
-            <div class="project__tags"><span>Hadoop</span><span>Spark</span><span>Power BI</span></div>
-            <span class="project__org">Samsung</span>
-          </article>
-          <article class="project tilt reveal" data-cat="analytics">
-            <div class="project__icon">📊</div>
-            <h3>Government Data Dashboards</h3>
-            <p>EDA, cleaning and Tableau dashboards on real-world government datasets, plus regression &amp; classification models.</p>
-            <div class="project__tags"><span>Tableau</span><span>Pandas</span><span>Scikit-learn</span></div>
-            <span class="project__org">CTTC (MSME)</span>
-          </article>
-        </div>
-
-        <div class="gh reveal">
-          <div class="gh__head">
-            <div>
-              <h3>From my GitHub</h3>
-              <p class="muted">Pinned and selected repositories: ML, NLP and deep-learning notebooks and tools.</p>
-            </div>
-            <a href="https://github.com/Kumar19Aditya?tab=repositories" target="_blank" rel="noopener" class="btn btn--ghost btn--sm">View all 29 repos ↗</a>
-          </div>
-          <div class="repos" id="repos"></div>
-        </div>
-      </div>
-    </section>
-
     <!-- ============ ASK AI ============ -->
     <section class="section" id="ask">
       <div class="container ask">
         <div class="section__head reveal">
-          <span class="eyebrow">05 · Ask my resume</span>
+          <span class="eyebrow">05 / Ask my resume</span>
           <h2>Chat with my resume</h2>
-          <p class="muted">An LLM assistant (open-weights <b>gpt-oss-120b</b> on Groq) that answers only from my resume, behind a Cloudflare Worker that keeps the key private. If the AI is busy, it falls back to an in-browser BM25 retriever, so it always answers.</p>
+          <p class="muted">Ask about my projects, technical skills or experience at InvoLead and ISRO. The assistant uses my resume and switches to keyword search when AI is unavailable.</p>
         </div>
         <div class="chat reveal">
           <div class="chat__head">
             <div class="avatar">KA</div>
-            <div><b>Aditya's resume assistant</b><small><span class="dot"></span> online · LLM + BM25 fallback</small></div>
+            <div><b>Aditya's resume assistant</b><small><span class="dot"></span> <span id="chatMode">Resume search</span></small></div>
           </div>
           <div class="chat__log" id="chatLog"></div>
           <div class="chat__suggest" id="chatSuggest">
@@ -452,32 +451,34 @@
     <section class="section section--tint" id="education">
       <div class="container">
         <div class="section__head reveal">
-          <span class="eyebrow">06 · Education &amp; Certifications</span>
-          <h2>Always learning</h2>
+          <span class="eyebrow">06 / Background</span>
+          <h2>Education &amp; credentials</h2>
         </div>
         <div class="edu">
           <div class="edu__col">
+            <h3 class="subhead">Academic history</h3>
             <div class="edu__card reveal">
               <span class="edu__year">2021 – 2025</span>
-              <h3>B.Tech, Computer Science &amp; Engineering (Data Science)</h3>
+              <h3>B.Tech in Computer Science &amp; Engineering<br><small>Data Science</small></h3>
               <p>GIET University, Gunupur</p>
               <span class="grade">CGPA 8.0</span>
             </div>
             <div class="edu__card reveal">
               <span class="edu__year">2019 – 2021</span>
-              <h3>Intermediate (+2): Physics, Chemistry, IT</h3>
+              <h3>Intermediate (+2) · Physics, Chemistry &amp; IT</h3>
               <p>Royal Higher Secondary School of Science and Technology, Bhubaneswar</p>
               <span class="grade">85%</span>
             </div>
           </div>
           <div class="edu__col">
-            <button class="cert reveal" data-cert="certificates/google-data-analytics.pdf" data-title="Google Data Analytics Professional Certificate" data-verify="https://coursera.org/verify/professional-cert/8KRLCXASPU2G"><span>🎓</span><div><b>Google Data Analytics Professional Certificate</b><small>Google · Coursera · Dec 2023 · 8 courses</small></div><em>View</em></button>
-            <button class="cert reveal" data-cert="certificates/samsung-big-data.pdf" data-title="Samsung Innovation Campus · Big Data"><span>🗄️</span><div><b>Big Data</b><small>Samsung Innovation Campus × ESSCI · Jun–Aug 2023</small></div><em>View</em></button>
-            <button class="cert reveal" data-cert="certificates/iit-bbs-ai-ml-workshop.pdf" data-title="AI with ML Workshop · IIT Bhubaneswar"><span>🧠</span><div><b>AI with Machine Learning Workshop</b><small>Remarkskill × E-Summit, IIT Bhubaneswar · Feb 2024</small></div><em>View</em></button>
-            <button class="cert reveal" data-cert="certificates/cttc-data-analytics.pdf" data-title="CTTC · Data Analytics Course"><span>📊</span><div><b>Data Analytics Course</b><small>CTTC, Ministry of MSME · Jun 2023</small></div><em>View</em></button>
-            <div class="cert reveal"><span>🏅</span><div><b>Data Analytics Job Simulation</b><small>KPMG AU</small></div></div>
-            <div class="cert reveal"><span>📉</span><div><b>Data Visualisation: Empowering Business with Effective Insights</b><small>Tata Group · Job Simulation</small></div></div>
-            <div class="cert reveal"><span>🗣️</span><div><b>EF SET English Certificate</b><small>EF SET · 54/100 (B2 Upper Intermediate)</small></div></div>
+            <h3 class="subhead">Certificates &amp; training</h3>
+            <button class="cert reveal" data-cert="certificates/google-data-analytics.pdf" data-title="Google Data Analytics Professional Certificate" data-verify="https://coursera.org/verify/professional-cert/8KRLCXASPU2G"><span aria-hidden="true">01</span><div><b>Google Data Analytics Professional Certificate</b><small>Google · Coursera · Dec 2023 · 8 courses</small></div><em>PDF <i aria-hidden="true">↗</i></em></button>
+            <button class="cert reveal" data-cert="certificates/samsung-big-data.pdf" data-title="Samsung Innovation Campus · Big Data"><span aria-hidden="true">02</span><div><b>Big Data</b><small>Samsung Innovation Campus × ESSCI · Jun–Aug 2023</small></div><em>PDF <i aria-hidden="true">↗</i></em></button>
+            <button class="cert reveal" data-cert="certificates/iit-bbs-ai-ml-workshop.pdf" data-title="AI with ML Workshop · IIT Bhubaneswar"><span aria-hidden="true">03</span><div><b>AI with Machine Learning Workshop</b><small>Remarkskill × E-Summit, IIT Bhubaneswar · Feb 2024</small></div><em>PDF <i aria-hidden="true">↗</i></em></button>
+            <button class="cert reveal" data-cert="certificates/cttc-data-analytics.pdf" data-title="CTTC · Data Analytics Course"><span aria-hidden="true">04</span><div><b>Data Analytics Course</b><small>CTTC, Ministry of MSME · Jun 2023</small></div><em>PDF <i aria-hidden="true">↗</i></em></button>
+            <div class="cert reveal"><span aria-hidden="true">05</span><div><b>Data Analytics Job Simulation</b><small>KPMG AU</small></div></div>
+            <div class="cert reveal"><span aria-hidden="true">06</span><div><b>Data Visualisation: Empowering Business with Effective Insights</b><small>Tata Group · Job Simulation</small></div></div>
+            <div class="cert reveal"><span aria-hidden="true">07</span><div><b>EF SET English Certificate</b><small>EF SET · 54/100 (B2 Upper Intermediate)</small></div></div>
           </div>
         </div>
       </div>
@@ -487,17 +488,23 @@
     <section class="section contact" id="contact">
       <div class="container">
         <div class="contact__box reveal">
+          <svg class="flight" viewBox="0 0 260 120" aria-hidden="true" fill="none" stroke="currentColor">
+            <path d="M2 105C112 117 180 24 118 36S133 169 224 28" stroke-dasharray="5 5" stroke-width="1.6"/>
+            <g transform="translate(220 4)" stroke-width="2" stroke-linejoin="round">
+              <path d="M0 15 31 1 20 33 13 21Z M13 21 31 1"/>
+            </g>
+          </svg>
           <div class="contact__info">
-            <span class="eyebrow eyebrow--light">07 · Contact</span>
-            <h2>Let's build something intelligent together.</h2>
-            <p>Open to conversations about GenAI, Agentic AI, data science roles and collaborations.</p>
+            <span class="eyebrow eyebrow--light">07 / Contact</span>
+            <h2>Let’s talk.</h2>
+            <p>Have a project in mind? I’m open to data science roles and collaborations in generative AI.</p>
             <div class="contact__links">
               <button class="contact__item" data-copy="kumar.aditya.datascientist@gmail.com" data-label="Email">
-                <span>✉️</span><div><small>Email · click to copy</small><b>kumar.aditya.datascientist<wbr>@gmail.com</b></div>
+                <span aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="m3 6 9 7 9-7"/></svg></span><div><small>Copy email</small><b>kumar.aditya.datascientist<wbr>@gmail.com</b></div>
               </button>
               <div class="contact__row">
                 <button class="contact__item" data-copy="+91 7205985622" data-label="Phone number">
-                  <span>📞</span><div><small>Phone · click to copy</small><b>+91 72059 85622</b></div>
+                  <span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 3h5l1 5-3 2q2 5 7 7l2-3 5 1v5Q6 23 3 4Z"/></svg></span><div><small>Copy phone number</small><b>+91 72059 85622</b></div>
                 </button>
                 <a class="contact__call" href="tel:+917205985622" aria-label="Call +91 7205985622">Call</a>
               </div>
@@ -511,11 +518,21 @@
           </div>
           <form class="contact__form" id="contactForm">
             <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
-            <label>Your name<input name="name" required placeholder="Jane Doe" /></label>
-            <label>Your email<input name="email" type="email" required placeholder="jane@company.com" /></label>
+            <h3>Write a message</h3>
+            <label>Your name<input autocomplete="name" name="name" required placeholder="Jane Doe" /></label>
+            <label>Your email<input autocomplete="email" name="email" type="email" required placeholder="jane@company.com" /></label>
             <label>Message<textarea name="message" rows="4" required placeholder="Hi Aditya, I'd love to chat about…"></textarea></label>
-            <button class="btn btn--white" type="submit">Send message →</button>
-            <small class="form-note" id="formNote"></small>
+            <div class="dispatch">
+              <button class="send" type="submit">
+                <span>Send message</span>
+                <svg class="plane" viewBox="0 0 32 32" aria-hidden="true"><path d="M2 13 29 3 19 30 13 19Z M13 19 29 3"/></svg>
+                <svg class="sent" viewBox="0 0 32 32" aria-hidden="true"><path pathLength="1" d="M5 16 13 24 28 7"/></svg>
+              </button>
+              <div class="sparks" aria-hidden="true"></div>
+            </div>
+            <div class="status"><small id="formNote" role="status"></small>
+              <a id="emailDraft" hidden>Open email app ↗</a>
+            </div>
           </form>
         </div>
       </div>
@@ -558,6 +575,8 @@
 
   <div class="toast" id="toast"></div>
   <script src="config.js"></script>
+  <script src="cloud.js"></script>
+  <script src="showcase.js"></script>
   <script src="script.js"></script>
 </body>
 </html>
