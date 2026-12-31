@@ -1,38 +1,41 @@
-#demoMenu span, .stage-bar, .stack, .record { font: 500 0.8125rem/1.5 "JetBrains Mono",Consolas,monospace; }
+#demoMenu span, .stage-bar, .stack { font: 500 0.8125rem/1.5 "JetBrains Mono",Consolas,monospace; }
 #demoMenu b { font-size: 1.125rem; letter-spacing: -.035em; }
 #demoMenu small { display: block; font-size: 0.8125rem; opacity: .78; font-weight: 400; letter-spacing: 0; }
 .stage {
   display: flex;
   flex-direction: column;
   gap: 18px;
-  background: radial-gradient(ellipse at top right, #503225, transparent 62%), #20201e;
-  color: #f8f7f2;
+  background: var(--surface);
+  color: var(--text);
   padding: clamp(22px,3vw,44px);
   border-radius: 0;
   min-width: 0;
-  color-scheme: dark;
 }
 .stage-bar, .demo-title, .order-row { display: flex; align-items: center; gap: 12px; justify-content: space-between; }
-.stage-bar { color: #ff976e; text-transform: uppercase; letter-spacing: .1em; font-size: 0.6875rem; }
+.stage-bar { color: var(--blue); text-transform: uppercase; letter-spacing: .1em; font-size: 0.6875rem; }
 .stage-bar::before { content: ""; width: 8px; height: 8px; background: #ff7643; border-radius: 50%; }
 #demoCount { margin-left: auto; }
 .demo-title h3 { font-size: clamp(1.6875rem,3vw,2.75rem); letter-spacing: -.055em; }
-.stage a, .sample button { font-weight: 600; font-size: 0.875rem; padding: 7px 13px; border-radius: 8px; border: 1px solid #ffffff55; white-space: nowrap; display: inline-block; }
+.stage a, .sample button { font-weight: 600; font-size: 0.875rem; padding: 7px 13px; border-radius: 8px; border: 1px solid color-mix(in srgb, var(--text) 35%, transparent); white-space: nowrap; display: inline-block; }
 .stage a:hover, .sample button:enabled:hover { background: #ff9168; color: #171614; }
-.stack { color: #ffae8c; margin-top: 8px; }
-.stage p { margin: 14px 0 18px; color: #dedbd4; font-size: 0.9375rem; }
-.stage > small { margin-top: auto; color: #c3c1ba; font-size: 0.75rem; }
-.sample { padding: 20px; background: #ffffff0b; border: 1px solid #ffffff26; border-radius: 12px; }
-.sample label, .sample small { display: block; color: #d9d4cb; font-size: 0.8125rem; }
-.sample select { width: 100%; font: inherit; font-size: 0.9375rem; color: #fff; background: #20201e; padding: 11px; border-radius: 7px; border: 1px solid #ffffff55; margin: 5px 0 10px; }
+.stack { color: var(--blue); margin-top: 8px; }
+.stage p { margin: 14px 0 18px; color: var(--text); font-size: 0.9375rem; }
+.stage > small { margin-top: auto; color: var(--muted); font-size: 0.75rem; }
+.sample { padding: 20px; background: var(--bg-tint); border: 1px solid var(--line); border-radius: 12px; }
+.sample label, .sample small { display: block; color: var(--muted); font-size: 0.8125rem; }
+.sample select { width: 100%; font: inherit; font-size: 0.9375rem; color: var(--text); background: var(--surface); padding: 11px; border-radius: 7px; border: 1px solid color-mix(in srgb, var(--text) 35%, transparent); margin: 5px 0 10px; }
 .sample strong { display: block; font-size: 1.125rem; line-height: 1.45; margin-top: 5px; }
-.sample blockquote { padding-left: 14px; margin: 12px 0; border-left: 2px solid var(--accent); font-size: 0.9375rem; color: #e7e5df; }
-.record { margin-bottom: 8px; }
+.sample blockquote { padding-left: 14px; margin: 12px 0; border-left: 2px solid var(--accent); font-size: 0.9375rem; color: var(--text); }
+.project-note { margin-top: 16px; font-size: .9rem; }
+.project-note summary { cursor: pointer; color: var(--blue); font-weight: 600; }
+.project-note p { margin: 8px 0 0; max-width: 68ch; color: var(--muted); }
+.demo-title { flex-wrap: wrap; }
+.sample select { min-width: 0; max-width: 100%; }
 .order-row { margin-bottom: 12px; font-size: 0.875rem; }
 .order-row span { margin-right: auto; }
 .sample button:disabled { opacity: .5; cursor: default; }
 .send-order { background: #ff9168; color: #171614; }
-.risk { height: 7px; margin-top: 12px; background: #181817; border-radius: 10px; overflow: hidden; }
+.risk { height: 7px; margin-top: 12px; background: var(--line); border-radius: 10px; overflow: hidden; }
 .risk i { display: block; height: 100%; background: #ff8456; transform-origin: left; }
 .professional { font-size: clamp(1.625rem,3vw,2.375rem); letter-spacing: -.045em; margin-bottom: 30px; }
 .gh { width: 100%; }
@@ -57,11 +60,11 @@
 @keyframes photoRise { from { opacity: 0; transform: translateY(5%); } }
 @keyframes pulseDot { 50% { box-shadow: 0 0 0 6px #ff76431c; } }
 @media (prefers-reduced-motion: no-preference) {
-  html:not(.opening) .intro__copy > * { animation: enterScene .65s backwards; }
-  html:not(.opening) .intro h1 { animation-delay: .08s; }
-  html:not(.opening) .intro .summary { animation-delay: .16s; }
-  html:not(.opening) .intro .actions { animation-delay: .24s; }
-  html:not(.opening) .portrait img { animation: photoRise .9s ease-out backwards; }
+  .intro__copy > * { animation: enterScene .65s backwards; }
+  .intro h1 { animation-delay: .08s; }
+  .intro .summary { animation-delay: .16s; }
+  .intro .actions { animation-delay: .24s; }
+  .portrait img { animation: photoRise .9s ease-out backwards; }
   .sun::after {
     content: ""; position: absolute; inset: -4%; border-radius: 50%;
     border: 1px dashed color-mix(in srgb,var(--text) 30%,transparent);
@@ -77,27 +80,42 @@
   .actions a:hover span { transform: translate(3px,3px); }
   .hero__social a:hover { transform: translateY(-4px); }
 }
-.full-example { margin-bottom: 8px; color: #ffae8c; font-size: 0.875rem; }
+.full-example { margin-bottom: 8px; color: var(--blue); font-size: 0.875rem; }
 /* Opening sequence */
 .opening { overflow: hidden; }
 #opener {
   position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none;
   border: 0; background: #151513; color: #faf6e9; overflow: hidden;
   font: 500 clamp(0.6875rem,1vw,0.9375rem) "JetBrains Mono", monospace;
-  animation: curtain .51s cubic-bezier(.75,0,.25,1) 1.82s forwards;
+  animation: curtain .62s cubic-bezier(.65,0,.2,1) .94s forwards;
 }
 #opener::backdrop { background: transparent; }
-#opener canvas { width: 100%; height: 100%; }
+#opener[open] { display: grid; place-items: center; }
+.open-mark { display: flex; align-items: baseline; font: 900 min(28vw,30vh,260px)/1 Arial,sans-serif; letter-spacing: -.08em; }
+.open-mark span { animation: markIn .72s cubic-bezier(.16,1,.3,1) backwards; }
+.open-mark span + span { animation-delay: .09s; }
+.open-mark i { width: .14em; height: .14em; margin-left: .1em; background: #ff6031; animation: dotIn .64s .23s backwards; }
+@keyframes markIn { from { opacity: 0; transform: translateY(.35em); } }
+@keyframes dotIn {
+  from { opacity: 0; transform: translateY(-.8em) rotate(-90deg); }
+  60% { transform: translateY(0); }
+  78% { transform: translateY(-.11em); }
+  to { transform: translateY(0); }
+}
+@media (max-width: 500px) { .open-label span { display: none; } }
+@media (prefers-reduced-motion: no-preference) {
+  .opening .intro__copy > *, .opening .portrait img { animation-play-state: paused; }
+}
 .open-label, #opener button { position: absolute; top: 5vh; padding: 12px; }
 .open-label { left: 4vw; text-transform: uppercase; letter-spacing: .08em; }
 .open-label span { color: #ff8556; }
 #opener button { right: 4vw; border: 1px solid #ffffff55; border-radius: 30px; }
 #opener button:hover { background: #ff5627; color: #171717; }
-.open-track { position: absolute; bottom: 0; width: 100%; height: 5px; background: #ff5627; transform-origin: left; animation: sweep 1.82s both; }
-@keyframes curtain { to { clip-path: inset(0 0 100%); } }
+.open-track { position: absolute; bottom: 0; width: 100%; height: 5px; background: #ff5627; transform-origin: left; animation: sweep .94s both; }
+@keyframes curtain { to { transform: translateY(-100%); } }
 
 /* Project gallery */
-.showcase { width: 100%; margin-bottom: clamp(46px,6vw,92px); min-width: 0; }
+.showcase { width: 100%; margin-bottom: clamp(32px,3vw,52px); min-width: 0; }
 #demoMenu { display: grid; grid-template-columns: repeat(6,1fr); gap: 6px; margin-bottom: 16px; }
 #demoMenu button {
   padding: 13px 10px; border-radius: 10px; text-align: left; border: 1px solid var(--line);
@@ -109,18 +127,18 @@
 #demoMenu button:hover { border-color: var(--accent); transform: translateY(-3px); }
 #demoMenu button[aria-pressed=true] { background: #ff6536; color: #171613; border-color: transparent; }
 #demoMenu button[aria-pressed=true] span { color: inherit; }
-.theater { display: grid; grid-template-columns: 44% minmax(0,1fr); overflow: hidden; border-radius: 20px; background: #131311; }
+.theater { display: grid; grid-template-columns: 44% minmax(0,1fr); overflow: hidden; border-radius: 20px; background: var(--bg-tint); border: 1px solid var(--line); }
 .sculpture {
-  position: relative; min-height: 480px; color: #fff; isolation: isolate;
-  background: radial-gradient(ellipse at center,#3c1e15aa,transparent 70%),radial-gradient(#ffffff14 1px,transparent 1px) center / 20px 20px;
+  position: relative; min-height: 480px; color: var(--text); isolation: isolate;
+  background: radial-gradient(ellipse at center,color-mix(in srgb, var(--blue-soft) 68%, transparent),transparent 70%),radial-gradient(color-mix(in srgb, var(--text) 9%, transparent) 1px,transparent 1px) center / 20px 20px;
 }
 #cloud { position: absolute; inset: 0; width: 100%; height: 100%; }
 #projectType { position: absolute; left: 6%; top: 6%; font: 0.75rem monospace; letter-spacing: .1em; text-transform: uppercase; }
 .playback { position: absolute; left: 6%; bottom: 5%; display: flex; gap: 9px; }
-.sculpture button { border-radius: 50%; background: #181816ab; border: 1px solid #ffffff66; width: 44px; height: 44px; font-size: 1.25rem; transition: .25s; }
+.sculpture button { border-radius: 50%; background: var(--surface); border: 1px solid var(--line); width: 44px; height: 44px; font-size: 1.25rem; transition: .25s; }
 .sculpture button:hover { background: var(--accent); color: #111; transform: scale(1.1); }
 #freeze { position: absolute; right: 6%; bottom: 5%; font-size: 0.875rem; }
-#work .stage { padding: clamp(22px,2.5vw,36px); background: #232321; }
+#work .stage { padding: clamp(22px,2.5vw,36px); }
 .scene { min-width: 0; }
 .stage .demo-title h3 { font-size: clamp(1.625rem,3vw,2.6875rem); }
 .stage .stack { font-size: 0.75rem; }

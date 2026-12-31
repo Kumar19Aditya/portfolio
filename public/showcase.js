@@ -3,17 +3,23 @@
   const panel = document.querySelector('#demoPanel');
   const projects = [
     ['CiteLens', 'Document Q&A', 'CiteLens', 'FastAPI · BGE-M3 · Qdrant · Groq',
-      'Find answers in long documents with hybrid search. Pick a question to see the supporting passage.', documents],
+      'Where did that number come from? Ask a question about a long report, then follow the citation to the passage behind the answer.',
+      'How citations work', 'CiteLens searches for both exact terms and related ideas. It highlights the source on the original page, even for scanned documents. You can also compare a draft with a reference document to find claims that conflict or lack evidence.', documents],
     ['RMS', 'Hotel room service', 'RMS', 'React · FastAPI · WebSockets',
-      'Scan a room QR code to order food. Try the guest menu and see what arrives in the kitchen.', orders],
-    ['Mongo Explorer', 'Database tools', 'Mongo-Explorer-Qdrant-Explorer', 'Python · MongoDB',
-      'Explore a collection of sample records and export the filtered results as JSON.', records],
-    ['Disaster messages', 'Text classification', 'Disaster-Message-Classification', 'Python · NLP',
-      'Sort incoming messages into response categories. Try the sample reports to see example labels.', messages],
-    ['Resume checker', 'Job classification', 'Resume-Checker-using-NLP', 'Python · NLP · TF-IDF',
-      'Compare a target role with an example job category inferred from a skills profile.', resumes],
-    ['Customer churn', 'Neural networks', 'Churn-Classification-ANN', 'Python · ANN',
-      'Explore how customer activity and product usage can change a sample churn estimate.', churn]
+      'A guest scans the QR code in their hotel room. The kitchen already knows where to deliver. Build a breakfast order for room 204 and see the ticket the chef receives.',
+      'What happens to the last portion?', 'Placing an order reserves each dish immediately. If the guest cancels before the kitchen accepts, those portions go back on the menu. Guests can track delivery as the kitchen updates the estimated time.', orders],
+    ['Content Verifier', 'Regulatory review', 'Content-Verifier', 'React · FastAPI · Qdrant · MongoDB · Groq',
+      'A health authority asks a question. Does the evidence support the proposed reply? Compare three draft answers with the same source and see which one is ready for review.',
+      'How a reply gets approved', 'The copilot separates questions in a letter, finds exact quotes and checks numbers against source documents and earlier replies. Serious conflicts block approval. A separate reviewer signs the final version. The app never sends it to a regulator.', verifyContent],
+    ['Disaster messages', 'Multi-label classification', 'Disaster-Message-Classification', 'Python · NLTK · scikit-learn · Streamlit',
+      'A flooded bridge can mean both a weather emergency and a blocked supply route. Choose a message to see the different needs a single report can reveal.',
+      'Why one label falls short', 'The pipeline turns words into weighted features and evaluates several categories for each message. A request for food and water can surface in both queues without forcing a choice between them.', messages],
+    ['Resume checker', 'Job classification', 'Resume-Checker-using-NLP', 'Python · NLTK · Logistic regression · Streamlit',
+      'Which role does your resume suggest? Pick a target job and switch between skill profiles to see when the predicted category changes.',
+      'What a mismatch means', 'The app reads PDF and DOCX resumes and compares the category predicted from the text with the role you chose. A mismatch can prompt a second look at how you describe your experience. It does not measure your qualifications.', resumes],
+    ['Customer churn', 'Neural networks', 'Churn-Classification-ANN', 'Python · Neural network · Streamlit',
+      'Which customers might leave? Change activity and product count for a fictional banking customer to compare example risk estimates.',
+      'How to read the estimate', 'The full app converts categories such as geography into numbers and scales inputs before a neural network estimates the probability of leaving. The preview uses preset examples. A change in risk alone cannot explain why a customer leaves.', churn]
   ];
 
   // All HTML comes from the fixed examples below. No visitor data is collected.
@@ -22,13 +28,14 @@
     active = index;
     document.querySelector('#projectType').textContent = projects[index][1];
     document.querySelector('#cloud').dispatchEvent(new CustomEvent('shape', { detail: index }));
-    const [title, , slug, stack, description, render] = projects[index];
+    const [title, , slug, stack, description, question, detail, render] = projects[index];
     Array.from(menu.children).forEach((btn, i) => btn.setAttribute('aria-pressed', i === index));
     document.querySelector('#demoCount').textContent = '0' + (index + 1) + ' / 06';
     panel.innerHTML = `<div class="scene">
       <div class="demo-title"><h3>${title}</h3><a href="https://github.com/Kumar19Aditya/${slug}" target="_blank" rel="noopener">GitHub ↗</a></div>
       <div class="stack">${stack}</div><p>${description}</p>
-      <div class="sample"></div></div>`;
+      <div class="sample"></div>
+      <details class="project-note"><summary>${question}</summary><p>${detail}</p></details></div>`;
     render(panel.querySelector('.sample'));
   }
 
@@ -46,7 +53,9 @@
     box.innerHTML = controls + '<div class="sample-result" role="status"></div>';
     const result = box.lastElementChild;
     function refresh() {
-      result.innerHTML = update(...Array.from(box.querySelectorAll('select'), s => s.selectedIndex));
+      const indices = Array.from(box.querySelectorAll('select'), s => s.selectedIndex);
+      if (indices.some(index => index < 0)) return;
+      result.innerHTML = update(...indices);
     }
     box.onchange = refresh;
     refresh();
@@ -94,13 +103,16 @@
     };
   }
 
-  function records(box) {
-    const data = ['Pune','Delhi','Pune','Jaipur'].map((city,i) => ({id: 401+i, city, orders: [12,23,34,18][i]}));
-    const cities = ['All cities', ...new Set(data.map(r => r.city))];
-    choices(box, select('Filter customers by city', cities), i => {
-      const rows = data.filter(r => !i || r.city === cities[i]);
-      return rows.map(r => `<div class="record">#${r.id} · ${r.city} · ${r.orders} orders</div>`).join('') +
-        `<a download="sample-customers.json" href="data:application/json,${encodeURIComponent(JSON.stringify(rows,null,2))}">Export JSON ↓</a>`;
+  function verifyContent(box) {
+    const drafts = [
+      ['Four sites took part.', 'Conflict found', 'The report lists three sites. Resolve the discrepancy before approval.'],
+      ['Three sites took part.', 'Supported by the source', 'The count matches. An independent reviewer can now check the draft.'],
+      ['Three sites in Delhi took part.', 'Evidence missing', 'The report confirms the count but gives no locations. Remove the city or supply another source.']
+    ];
+    choices(box, '<small>Fictional study report · Page 6</small><blockquote>“The study ran at three sites.”</blockquote>' +
+      select('Check a draft reply', drafts.map(draft => draft[0])), i => {
+      const [, verdict, reason] = drafts[i];
+      return `<strong>${verdict}</strong><div>${reason}</div>`;
     });
   }
 
@@ -127,5 +139,6 @@
   }
   document.querySelector('#previous').onclick = () => showProject((active + projects.length - 1) % projects.length);
   document.querySelector('#next').onclick = () => showProject((active + 1) % projects.length);
-  showProject(0);
+  const requested = new URLSearchParams(location.search).get('project');
+  showProject(Math.max(0, projects.findIndex(([, , slug]) => slug === requested)));
 })();

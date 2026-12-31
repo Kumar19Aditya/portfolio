@@ -15,8 +15,12 @@
       const w = .76 + .22*cos(twist);
       shapes[0].push([w*cos(u), w*sin(u), .22*sin(twist)+.32*sin(3*u)]);
       shapes[1].push([r*cos(u), r*sin(u), .27*sin(v)]);
-      const level = j%11, disk = Math.floor(j/11);
-      shapes[2].push([.72*cos(u), .72*sin(u), (disk-1.5)*.47 + level*.025]);
+      // Two interlocking rings connect the claim and its source.
+      const tube = .61 + .105*cos(2*v);
+      const depth = .105*sin(2*v);
+      shapes[2].push(j < 22
+        ? [tube*cos(u)-.35, tube*sin(u), depth]
+        : [tube*cos(u)+.35, depth, tube*sin(u)]);
       shapes[3].push([i/52-.91, j/24-.91, .33*sin(2*u+v)*cos(v)+.1*cos(u*5)]);
       const t = .66*sin(v);
       shapes[4].push([(.68+t*cos(u/2))*cos(u), (.68+t*cos(u/2))*sin(u), t*sin(u/2)]);
@@ -27,8 +31,13 @@
   let current = shapes[0].map(point => point.slice());
   let target = shapes[0], visible = false, paused = reduced.matches;
   let frame = 0, previous = 0, rotation = .35, tilt = .9, aim = .9, turn = 0;
-  const colors = ['#81402b','#b94a25','#ed5424','#ff7946','#ffa478','#ffdbc5','#fff5eb'];
+  const darkColors = ['#81402b','#b94a25','#ed5424','#ff7946','#ffa478','#ffdbc5','#fff5eb'];
+  const lightColors = ['#f5a481','#f88958','#e85b28','#ca4112','#963715','#602610','#301c15'];
+  new MutationObserver(() => paint(0)).observe(document.documentElement, {
+    attributeFilter: ['data-theme']
+  });
   function paint(dt) {
+    const colors = document.documentElement.dataset.theme === 'dark' ? darkColors : lightColors;
     const {width,height} = canvas;
     ctx.clearRect(0,0,width,height);
     rotation += dt*(.36+turn);
@@ -56,7 +65,7 @@
     frame = requestAnimationFrame(tick);
   }
   function sync() {
-    pause.textContent = paused ? '▶' : 'Ⅱ';
+    pause.textContent = paused ? '\u25b6' : '\u2161';
     pause.setAttribute('aria-label', paused ? 'Play animation' : 'Pause animation');
     if (paused) paint(0);
     else if (!frame && visible) frame = requestAnimationFrame(tick);

@@ -27,24 +27,27 @@
   const nav = $('#nav'), progress = $('#progress');
   const links = $$('#navLinks a');
   const sections = links.map(a => $(a.getAttribute('href'))).filter(Boolean);
-  const timeline = $('#timeline'), timelineFill = $('#timelineFill');
+  const timelineFill = $('#timelineFill');
 
   function onScroll() {
     const y = window.scrollY;
     const max = document.documentElement.scrollHeight - innerHeight;
     nav.classList.toggle('scrolled', y > 20);
-    progress.style.width = (max > 0 ? (y / max) * 100 : 0) + '%';
+    const fraction = max > 0 ? Math.min(1, Math.max(0, y / max)) : 0;
+    progress.style.width = (fraction * 100) + '%';
 
     let current = '';
     sections.forEach(s => { if (s.getBoundingClientRect().top <= innerHeight * 0.35) current = s.id; });
     links.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + current));
 
     // timeline fill follows scroll
-    const r = timeline.getBoundingClientRect();
+    const r = timelineFill.parentElement.getBoundingClientRect();
     const pct = Math.min(1, Math.max(0, (innerHeight * 0.6 - r.top) / r.height));
     timelineFill.style.height = pct * 100 + '%';
   }
   addEventListener('scroll', onScroll, { passive: true });
+  addEventListener('resize', onScroll);
+  new ResizeObserver(onScroll).observe(document.body);
   onScroll();
 
   const burger = $('#burger'), navLinks = $('#navLinks');
@@ -118,7 +121,7 @@
       el.classList.add('in');
       revealObs.unobserve(el);
     });
-  }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+  });
   $$('.reveal').forEach(el => revealObs.observe(el));
 
   const countObs = new IntersectionObserver(entries => {
@@ -151,7 +154,7 @@
     ['NLP', 'genai', [[IV, 'Understanding open-ended user queries'], ['GitHub projects', 'Fake news detection, resume checker, language detection']]],
     ['Deep Learning (ANN)', 'ml', [['GitHub projects', 'Churn classification ANN and deep-learning notebooks']]],
     ['Selenium & Web Scraping', 'data', [['GitHub projects', 'Selenium with Python and web-scraping notebooks']]],
-    ['MongoDB & Qdrant', 'data', [['GitHub projects', 'Mongo-Explorer / Qdrant-Explorer tool']]],
+    ['MongoDB & Qdrant', 'data', [['GitHub projects', 'CiteLens and Content Verifier use Qdrant for search and MongoDB for records.']]],
     ['AI Chatbot Development', 'genai', [[IV, 'Agentic AI chatbot orchestrating LLM tools']]],
     ['Machine Learning', 'ml', [[IV, 'Models deployed on AWS SageMaker'], [IS, 'ML on spacecraft telemetry'], [CT, 'Regression & classification']]],
     ['Predictive Modeling', 'ml', [[IV, 'Predictive models for business decisions'], [CT, 'Scikit-learn models']]],
@@ -266,7 +269,8 @@
     { src: 'Skills', text: "Core skills: Generative AI, LLMs, Agentic AI, RAG, MCP, prompt engineering, embeddings, NLP; machine learning, time series, anomaly detection, regression, feature engineering; Python, SQL, R, Pandas, NumPy, Scikit-learn, AWS SageMaker, Hadoop, Spark, Git, Power BI, Tableau and Excel.", extra: 'skills stack tech technologies tools know languages programming python' },
     { src: 'Contact', text: "You can reach him at kumar.aditya.datascientist@gmail.com, by phone at +91 7205985622, or on LinkedIn at linkedin.com/in/kumar34aditya. His GitHub is github.com/Kumar19Aditya. He's based in Bhubaneswar, Odisha, India.", extra: 'contact email reach hire linkedin location where based live phone' },
     { src: 'Languages', text: "He speaks Hindi (native), Odia (full professional) and English (professional working; EF SET B2 Upper Intermediate).", extra: 'speak spoken languages language english' },
-    { src: 'GitHub', text: "Try six sample demos under Work, including CiteLens, RMS, Mongo Explorer, disaster message classification, resume screening and churn prediction. Source code is at github.com/Kumar19Aditya.", extra: 'github repos repositories code projects open source personal side portfolio nlp deep learning' },
+    { src: 'GitHub', text: "Try six sample demos under Work, including CiteLens, RMS, Content Verifier, disaster message classification, resume screening and churn prediction. Source code is at github.com/Kumar19Aditya.", extra: 'github repos repositories code projects open source personal side portfolio nlp deep learning' },
+    { src: 'Content Verifier', text: "Content Verifier helps teams draft replies to health authorities. It checks claims against exact quotes from source documents and earlier responses, flags conflicts and requires independent review. Try the sample under Work or see github.com/Kumar19Aditya/Content-Verifier.", extra: 'content verifier regulatory copilot evidence approval contradiction' },
     { src: 'CiteLens', text: "CiteLens answers questions about long documents using hybrid retrieval with BGE-M3, Qdrant, MongoDB, FastAPI and Groq.", extra: 'citelens document search rag' },
     { src: 'RMS', text: "RMS lets hotel guests scan a QR code to order room service. The React and FastAPI app uses MongoDB and updates kitchen orders through WebSockets.", extra: 'rms hotel restaurant food ordering' },
   ];
@@ -493,11 +497,11 @@
   const GH = 'https://github.com/Kumar19Aditya/';
   const langColor = { 'Jupyter Notebook': '#DA5B0B', Python: '#3572A5' };
   const repos = [
-    ['Machine-Learning', 'Machine learning algorithms, hyperparameter tuning and advanced concepts.', 'Jupyter Notebook', true],
-    ['Fake-News-Detection-Using-NLP', 'Detecting fake news using NLP techniques.', 'Jupyter Notebook', true],
-    ['Multiple-Disease-Prediction-Project', 'Predicting multiple diseases with machine learning models.', 'Jupyter Notebook', true],
-    ['Selenium-Using-Python', 'Selenium using Python.', 'Jupyter Notebook', true],
-    ['Language-Detection', 'Detecting the language of a piece of text.', 'Jupyter Notebook', false],
+    ['Machine-Learning', 'How do you improve a model? Explore notebooks on feature engineering, tuning and combining predictions from several models.', 'Jupyter Notebook', true],
+    ['Fake-News-Detection-Using-NLP', 'Follow a headline from raw text to a model prediction. See how cleaning links and punctuation changes the inputs to a news classifier.', 'Jupyter Notebook', true],
+    ['Multiple-Disease-Prediction-Project', 'Explore five prediction models in one Streamlit app. Compare the inputs each model uses, from diabetes to stroke, with the training notebooks alongside.', 'Jupyter Notebook', true],
+    ['Selenium-Using-Python', 'Automate a browser step by step. Four notebooks cover finding page elements, filling forms, choosing options and responding to JavaScript alerts.', 'Jupyter Notebook', true],
+    ['Language-Detection', 'How much text does a model need to recognize a language? Follow a PyTorch experiment built around samples of 10, 25 and 50 words.', 'Jupyter Notebook', false],
   ];
   const repoIcon = '<svg viewBox="0 0 16 16"><path d="M2 2.5A2.5 2.5 0 0 1 4.5 0h8.75a.75.75 0 0 1 .75.75v12.5a.75.75 0 0 1-.75.75h-2.5a.75.75 0 0 1 0-1.5h1.75v-2h-8a1 1 0 0 0-.71 1.71.75.75 0 0 1-1.06 1.06A2.49 2.49 0 0 1 2 11.5zm10.5-1h-8a1 1 0 0 0-1 1v6.71A2.5 2.5 0 0 1 4.5 9h8zM5 12.25V16l1.5-1 1.5 1v-3.75z"/></svg>';
   // Decorative branch paths, independent of repository activity.
@@ -638,6 +642,23 @@
     document.body.style.overflow = '';
     if (lastFocus && lastFocus.focus) lastFocus.focus();
   }
+
+  $$('.cert').forEach(card => {
+    const front = $('.cert__front', card);
+    const back = $('.cert__back', card);
+    function flip(open) {
+      card.classList.toggle('flipped', open);
+      front.setAttribute('aria-expanded', String(open));
+      front.inert = open;
+      back.inert = !open;
+      (open ? $('button', back) : front).focus({ preventScroll: true });
+    }
+    front.addEventListener('click', () => flip(true));
+    $('.cert__return', card).addEventListener('click', () => flip(false));
+    card.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && modal.hidden && !back.inert) flip(false);
+    });
+  });
 
   $$('[data-cert]').forEach(el => el.addEventListener('click', () =>
     openPdf({ src: el.dataset.cert, title: el.dataset.title, verify: el.dataset.verify })));
