@@ -400,12 +400,17 @@
   $$('#chatSuggest button').forEach(b => b.addEventListener('click', () => ask(b.textContent)));
 
   /* ---------- Contact ---------- */
+  const route = $('#flightRoute');
+  // Use the exact same curve for the plane and the dashed trail.
+  $('.flight__plane').style.offsetPath = `path("${route.getAttribute('d')}")`;
+  const copyTimers = new WeakMap();
   $$('[data-copy]').forEach(el => el.addEventListener('click', async () => {
     const value = el.dataset.copy;
     try {
       await navigator.clipboard.writeText(value);
+      clearTimeout(copyTimers.get(el));
       el.classList.add('copied');
-      setTimeout(() => el.classList.remove('copied'), 1600);
+      copyTimers.set(el, setTimeout(() => el.classList.remove('copied'), 1800));
       showToast(`${el.dataset.label || 'Text'} copied to clipboard ✓`);
     }
     catch { showToast(value); }
